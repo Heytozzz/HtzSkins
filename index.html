@@ -314,6 +314,10 @@ const HAIR_O=[[32,0,32,16],[16,32,24,16],[40,32,16,16],[48,48,16,16]];
 const S={base:null,cloth:null},P={base:{skin:[],hair:[]},cloth:{skin:[],hair:[]}};
 const NAMES={head:'Cabeza',torso:'Torso',arms:'Brazo',legs:'Pierna'};
 const PARTS=['head','body','rightArm','leftArm','rightLeg','leftLeg'];
+// Ángulos (giro de la cámara alrededor del cuerpo; "der." e "izq." son los del propio personaje) y alturas (inclinación)
+const ANG={auto:['Auto',null],front:['Frente',0],back:['Atrás',Math.PI],r3:['3/4 der.',-.65],l3:['3/4 izq.',.65],right:['Lado der.',-1.4],left:['Lado izq.',1.4],br3:['Atrás der.',Math.PI+.65],bl3:['Atrás izq.',Math.PI-.65]};
+const ALT={auto:['Auto',null],top:['Cenital',1.2],high:['Alta',.65],mid:['Media',.25],low:['Baja',-.3],bot:['Inferior',-.8]};
+
 let viewer=null,SEC='fusionador';
 
 function toImageData(img){
@@ -742,9 +746,6 @@ function applyAcc(o){for(const a of allAcc()){const s=st(a.id);if(s.on)applyOne(
 const ZONE=['head','head','body','body','rightArm','rightArm','leftArm','leftArm','rightLeg','rightLeg','leftLeg','leftLeg'];
 const THUMB={};let tv=null,tvFail=false,tq=[],traf=0,SEL=null;
 const darkUI=()=>!matchMedia('(prefers-color-scheme:light)').matches;
-// Ángulos (giro de la cámara alrededor del cuerpo; "der." e "izq." son los del propio personaje) y alturas (inclinación)
-const ANG={auto:['Auto',null],front:['Frente',0],back:['Atrás',Math.PI],r3:['3/4 der.',-.65],l3:['3/4 izq.',.65],right:['Lado der.',-1.4],left:['Lado izq.',1.4],br3:['Atrás der.',Math.PI+.65],bl3:['Atrás izq.',Math.PI-.65]};
-const ALT={auto:['Auto',null],top:['Cenital',1.2],high:['Alta',.65],mid:['Media',.25],low:['Baja',-.3],bot:['Inferior',-.8]};
 const AUTO_VIEW={a:'auto',h:'auto'};
 const viewOf=a=>st(a.id).view||a.view||AUTO_VIEW;
 // Auto: encuadra las partes que toca el accesorio y elige ángulo y altura según en qué caras están sus píxeles
