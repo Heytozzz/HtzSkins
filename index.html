@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HtzSkins · Fusionador de skins</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d63a3a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Pixelify+Sans:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -743,7 +744,7 @@ $('crClose').onclick=()=>{
 // la seguridad depende de RLS. Si quedan vacías, la página funciona solo con accesorios locales.
 const SUPABASE_URL='https://tevshhwxpymkyrvttqyo.supabase.co';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRldnNoaHd4cHlta3lydnR0cXlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzA0MDAsImV4cCI6MjExMjUwNjQwMH0.dLmlviqNWFoRAdxEgrbQC9Ds5N_tuXfVtLFmpe8EAgc';
-let sb=null,USER=null;
+let sb=null,USER=null,HAS_VIEW=true; // HAS_VIEW pasa a false si la tabla aún no tiene la columna «view»
 if(SUPABASE_URL&&SUPABASE_ANON_KEY){
  try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});}
  catch(e){sb=null;$('libNote').textContent='No se pudo cargar la conexión con el catálogo compartido. Se muestran solo tus accesorios locales.';}
@@ -879,8 +880,10 @@ function renderLib(){
 }
 async function loadShared(){
  if(!sb)return;
- let r=await sb.from('accessories').select('id,name,px,view').order('created_at');
- if(r.error)r=await sb.from('accessories').select('id,name,px').order('created_at'); // aún sin la columna view
+ let r;
+ if(HAS_VIEW){r=await sb.from('accessories').select('id,name,px,view').order('created_at');
+  if(r.error&&/view|column|schema/i.test(String(r.error.message||'')))HAS_VIEW=false;}
+ if(!HAS_VIEW||r.error)r=await sb.from('accessories').select('id,name,px').order('created_at'); // aún sin la columna view
  if(r.error)authMsg('No se pudo cargar el catálogo compartido. '+errText(r,'ver el catálogo')+' Se muestran solo tus accesorios locales.');
  else SHARED=Array.isArray(r.data)?r.data:[];
  renderLib();update();
@@ -978,10 +981,10 @@ $('btnSaveNew').onclick=saveNewLocal;
 // Publica un accesorio nuevo o actualiza uno compartido. La columna "view" es opcional en la tabla.
 async function dbSave(name,px,vw,id){
  const q=(body,cols)=>id?sb.from('accessories').update(body).eq('id',id).select(cols):sb.from('accessories').insert(body).select(cols);
- const useView=id?true:!!vw;let noCol=false;
+ let useView=HAS_VIEW&&(id?true:!!vw);
  let r=await q(useView?{name,px,view:vw||null}:{name,px},useView?'id,name,px,view':'id,name,px');
- if(r.error&&useView&&/view|column|schema/i.test(String(r.error.message||''))){noCol=true;r=await q({name,px},'id,name,px');}
- return{r,row:!r.error&&Array.isArray(r.data)?r.data[0]:null,noCol:noCol&&!!vw};
+ if(r.error&&useView&&/view|column|schema/i.test(String(r.error.message||''))){HAS_VIEW=false;useView=false;r=await q({name,px},'id,name,px');}
+ return{r,row:!r.error&&Array.isArray(r.data)?r.data[0]:null,noCol:!!vw&&!useView};
 }
 $('btnPubAcc').onclick=async()=>{
  if(!sb||!CAN)return;
@@ -990,7 +993,10 @@ $('btnPubAcc').onclick=async()=>{
  b.disabled=true;$('cHint').textContent=upd?'Actualizando…':'Publicando…';
  const{r,row,noCol}=await dbSave(accName(),px,vw,upd);
  b.disabled=false;
- if(r.error){$('cHint').textContent='No se pudo '+(upd?'actualizar':'publicar')+'. '+errText(r,upd?'editar accesorios':'publicar');return;}
+ if(r.error){
+  const denied=r.status===403||r.error.code==='42501';
+  $('cHint').textContent=upd&&denied?'Supabase rechazó la actualización (403): a la tabla «accessories» le falta el permiso o la política UPDATE para tu cuenta.'
+   :'No se pudo '+(upd?'actualizar':'publicar')+'. '+errText(r,upd?'editar accesorios':'publicar');return;}
  if(!row){$('cHint').textContent='No se actualizó: tu cuenta no tiene permiso para editar el catálogo (falta una política UPDATE en Supabase).';return;}
  if(upd)SHARED=SHARED.map(x=>String(x.id)===String(upd)?row:x);else SHARED.push(row);
  const s=st(row.id);s.on=true;s.view=noCol?vw:null;if(upd){s.du=0;s.dv=0;}delete THUMB[row.id];
