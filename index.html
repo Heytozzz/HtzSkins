@@ -744,6 +744,7 @@ $('crClose').onclick=()=>{
 // la seguridad depende de RLS. Si quedan vacías, la página funciona solo con accesorios locales.
 const SUPABASE_URL='https://tevshhwxpymkyrvttqyo.supabase.co';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRldnNoaHd4cHlta3lydnR0cXlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MzA0MDAsImV4cCI6MjExMjUwNjQwMH0.dLmlviqNWFoRAdxEgrbQC9Ds5N_tuXfVtLFmpe8EAgc';
+const viewErr=r=>!!(r&&r.error&&(/view|column|schema/i.test(String(r.error.message||''))||r.status===403||r.error.code==='42501'||r.error.code==='PGRST204'));
 let sb=null,USER=null,HAS_VIEW=true; // HAS_VIEW pasa a false si la tabla aún no tiene la columna «view»
 if(SUPABASE_URL&&SUPABASE_ANON_KEY){
  try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});}
@@ -882,7 +883,7 @@ async function loadShared(){
  if(!sb)return;
  let r;
  if(HAS_VIEW){r=await sb.from('accessories').select('id,name,px,view').order('created_at');
-  if(r.error&&/view|column|schema/i.test(String(r.error.message||'')))HAS_VIEW=false;}
+  if(viewErr(r))HAS_VIEW=false;}
  if(!HAS_VIEW||r.error)r=await sb.from('accessories').select('id,name,px').order('created_at'); // aún sin la columna view
  if(r.error)authMsg('No se pudo cargar el catálogo compartido. '+errText(r,'ver el catálogo')+' Se muestran solo tus accesorios locales.');
  else SHARED=Array.isArray(r.data)?r.data:[];
@@ -983,7 +984,7 @@ async function dbSave(name,px,vw,id){
  const q=(body,cols)=>id?sb.from('accessories').update(body).eq('id',id).select(cols):sb.from('accessories').insert(body).select(cols);
  let useView=HAS_VIEW&&(id?true:!!vw);
  let r=await q(useView?{name,px,view:vw||null}:{name,px},useView?'id,name,px,view':'id,name,px');
- if(r.error&&useView&&/view|column|schema/i.test(String(r.error.message||''))){HAS_VIEW=false;useView=false;r=await q({name,px},'id,name,px');}
+ if(useView&&viewErr(r)){HAS_VIEW=false;useView=false;r=await q({name,px},'id,name,px');} // sin columna o sin permiso sobre ella
  return{r,row:!r.error&&Array.isArray(r.data)?r.data[0]:null,noCol:!!vw&&!useView};
 }
 $('btnPubAcc').onclick=async()=>{
@@ -1000,7 +1001,7 @@ $('btnPubAcc').onclick=async()=>{
  if(!row){$('cHint').textContent='No se actualizó: tu cuenta no tiene permiso para editar el catálogo (falta una política UPDATE en Supabase).';return;}
  if(upd)SHARED=SHARED.map(x=>String(x.id)===String(upd)?row:x);else SHARED.push(row);
  const s=st(row.id);s.on=true;s.view=noCol?vw:null;if(upd){s.du=0;s.dv=0;}delete THUMB[row.id];
- afterSave('«'+row.name+'» '+(upd?'se actualizó para todos.':'se publicó para todos y está activado.')+(noCol?' La vista elegida no se compartió: falta la columna «view» en Supabase.':''),row.id);
+ afterSave('«'+row.name+'» '+(upd?'se actualizó para todos.':'se publicó para todos y está activado.')+(noCol?' La vista elegida no se compartió: la columna «view» no existe o no tiene permisos en Supabase.':''),row.id);
 };
 $('lib').addEventListener('click',async e=>{
  const t=e.target.closest('[data-a]');if(!t||e.target.closest('select'))return; // un clic en un menú no debe redibujar la lista
