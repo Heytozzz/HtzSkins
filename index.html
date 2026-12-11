@@ -12,14 +12,16 @@
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 Rubik,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
 .top{max-width:1240px;margin:12px auto;padding:0 12px}
-.bar{background:var(--bar);border:2px solid var(--line);border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:10px}
+.bar{background:var(--bar);border:2px solid var(--line);border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .logo{font-weight:800;font-size:1.4rem;display:flex;align-items:center;gap:8px}
 .logo i{width:28px;height:28px;background:var(--red);border-radius:6px;box-shadow:inset -6px -6px 0 var(--red2)}
 .crumb{color:var(--mut);margin:10px 4px 0;font-size:.9rem}
 h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800;margin:6px 4px 16px}
 main{max-width:1240px;margin:0 auto 30px;padding:0 12px;display:grid;gap:18px;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:start}
 @media (max-width:820px){main{grid-template-columns:1fr}}
+main.one{grid-template-columns:1fr}
 .panel{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:18px}
+.wide{grid-column:1/-1}
 .side{display:grid;gap:18px}
 .stage{background:var(--inner);border-radius:8px;display:flex;flex-direction:column;align-items:center;padding:18px;gap:12px;min-height:420px;justify-content:center}
 #view{max-width:100%}
@@ -28,54 +30,51 @@ h2{font-family:"Pixelify Sans",monospace;font-weight:500;letter-spacing:.12em;te
 .drop.over,.drop:focus-visible{border-color:var(--red);outline:none}
 .drop p{margin:0;color:var(--mut);font-size:.9rem}
 canvas.px{image-rendering:pixelated;width:96px;height:96px;flex:none;border-radius:4px;background:repeating-conic-gradient(#555 0 25%,#777 0 50%) 0 0/12px 12px}
-.sw{display:flex;gap:4px;align-items:center;margin-top:10px;font-size:.85rem;color:var(--mut);flex-wrap:wrap}
-.sw b{width:18px;height:18px;border-radius:3px;border:1px solid var(--line)}
 label{display:flex;gap:8px;align-items:center;margin:4px 0;cursor:pointer}
 input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--red)}
 input[type=range]{width:100%}
 .grid{display:grid;grid-template-columns:1fr 1fr}
 fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;margin-bottom:4px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg label{margin:0;justify-content:center;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--inner)}
+.seg.s3{grid-template-columns:repeat(3,1fr)}
+.seg label{margin:0;justify-content:center;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--inner);text-align:center}
 .seg label:has(input:checked){border-color:var(--red);background:var(--tint)}
+.seg label:has(input:disabled){opacity:.45;cursor:not-allowed}
 .seg input{position:absolute;opacity:0}
 small{color:var(--mut);display:block;font-size:.82rem}
 .btns{display:flex;gap:10px;width:100%}
 button{flex:1;font:600 1rem Rubik,sans-serif;padding:12px;border-radius:8px;cursor:pointer;color:var(--tx);background:var(--inner);border:2px solid var(--line)}
 button.main{background:var(--red);border-color:var(--red2);color:#fff;box-shadow:inset 0 -3px 0 var(--red2)}
 button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,input:focus-visible+span,.drop:focus-visible{outline:3px solid #f0a0a0;outline-offset:2px}
+button:focus-visible,input:focus-visible+span,.drop:focus-visible,select:focus-visible{outline:3px solid #f0a0a0;outline-offset:2px}
+button.spin{flex:none;padding:6px 12px;font-size:.9rem}
 #msg{color:var(--mut);margin:0;min-height:1.5em;text-align:center}
 .mt{margin-top:10px}
-dialog#ed{width:min(1100px,96vw);max-height:94vh;background:var(--panel);color:var(--tx);border:2px solid var(--line);border-radius:12px;padding:16px}
-dialog::backdrop{background:rgba(0,0,0,.65)}
-.edhead{display:flex;gap:12px;align-items:center;margin-bottom:14px}.edhead .seg{flex:1}.edhead button{flex:none;padding:12px 28px}
-.edbody{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px}
+.edbody{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
 @media (max-width:760px){.edbody{grid-template-columns:1fr}}
-#pick{display:block;width:100%;max-width:min(640px,72vh);aspect-ratio:1;margin:auto;image-rendering:pixelated;cursor:crosshair;touch-action:none;border-radius:6px;background:repeating-conic-gradient(#555 0 25%,#666 0 50%) 0 0/20px 20px}
-#hover{text-align:center;color:var(--mut);margin:8px 0 0;font-size:.9rem;min-height:1.4em}
-.tools{display:grid;gap:6px}
+.tools{display:grid;gap:6px}.tools.g2{grid-template-columns:1fr 1fr}
 .tools label{margin:0;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--inner)}
 .tools label:has(input:checked){border-color:var(--red);background:var(--tint)}
 .tools input{position:absolute;opacity:0}
-.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px}.dot.y{background:#ffd84a}.dot.r{background:#ff3b3b}.dot.b{border:2px solid #3bb4ff}
+kbd{font:600 .72rem Rubik,sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--mut);margin-left:auto}
+.tools span{display:flex;align-items:center;gap:6px;width:100%}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px}.dot.y{background:#ffd84a}.dot.r{background:#ff3b3b}
 .note{color:var(--mut);margin:0 0 4px;font-size:.9rem}
-.chips{display:flex;gap:10px;align-items:center;margin-top:8px}.chips>span{width:64px;color:var(--mut);font-size:.9rem}
-.chips div{display:flex;gap:6px;flex-wrap:wrap}
+.chips{display:flex;gap:10px;align-items:center;margin-top:8px}.chips>span{width:64px;color:var(--mut);font-size:.9rem;flex:none}
+.chips div,.rec{display:flex;gap:6px;flex-wrap:wrap}
+.rec{margin-top:8px}
 button.chip{flex:none;width:26px;height:26px;padding:0;border-radius:5px;border:2px solid var(--line)}
 button.chip:hover{border-color:var(--red)}
+.crow{display:flex;gap:10px;align-items:center}
+.crow code{color:var(--mut)}
+input[type=color]{width:52px;height:38px;padding:2px;border:2px solid var(--line);border-radius:8px;background:var(--inner);cursor:pointer}
 .acc{padding:10px 0;border-top:1px solid var(--line)}.acc:first-child{border-top:0}
 .mv{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.mv button{flex:none;padding:6px 11px;font-size:.95rem}
-#accName{flex:2;min-width:0;padding:10px;border-radius:8px;border:2px solid var(--line);background:var(--inner);color:var(--tx);font:inherit}
+.txt{flex:2;min-width:0;padding:10px;border-radius:8px;border:2px solid var(--line);background:var(--inner);color:var(--tx);font:inherit}
 [hidden]{display:none!important}
-#pick3{display:block;width:100%!important;max-width:min(560px,72vh);height:auto!important;aspect-ratio:1;margin:auto;touch-action:none;border-radius:6px;background:var(--inner);cursor:grab}
-.seg.vw{max-width:260px;margin:0 auto 10px}
-#olWrap{justify-content:center}
-.bar{flex-wrap:wrap}
 .nav{display:flex;gap:4px;margin-left:24px;flex-wrap:wrap}
 .nav a{color:var(--mut);text-decoration:none;font-weight:600;padding:6px 12px;border-bottom:3px solid transparent}
 .nav a:hover{color:var(--tx)}.nav a.on{color:var(--tx);border-color:var(--red)}
-main.one{grid-template-columns:1fr}
 .tag{font-size:.75rem;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 6px}
 .auth{background:var(--inner);border:2px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px;margin-bottom:14px}
 .auth .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -85,7 +84,19 @@ main.one{grid-template-columns:1fr}
 .auth input:focus-visible{outline:3px solid #f0a0a0;outline-offset:1px}
 .auth button{flex:none;padding:9px 14px;font-size:.95rem}
 .auth b{word-break:break-all}
-#accMsg{margin:6px 0 0}#accMsg:empty{display:none}
+#accMsg{margin:6px 0 0}#accMsg:empty,#libMsg:empty{display:none}
+.phead{display:flex;gap:12px;align-items:center;margin-bottom:12px}.phead h2{margin:0;flex:1}.phead button{flex:none;padding:9px 16px}
+/* Lienzo de skin (2D/3D) */
+.bench{display:flex;flex-direction:column;gap:10px}
+.bench .seg.vw{width:100%;max-width:260px;margin:0 auto}
+.b2d{display:block;width:100%;max-width:min(640px,72vh);aspect-ratio:1;margin:0 auto;image-rendering:pixelated;cursor:crosshair;touch-action:none;border-radius:6px;background:repeating-conic-gradient(#555 0 25%,#666 0 50%) 0 0/20px 20px}
+.b3w{width:100%;max-width:min(560px,72vh);margin:0 auto;touch-action:none}
+.b3d{display:block;width:100%!important;height:auto!important;aspect-ratio:1;border-radius:6px;background:var(--inner);cursor:grab;touch-action:none}
+.b3w.on .b3d{cursor:crosshair}
+.bopt{display:flex;gap:10px 16px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.9rem}
+.bopt label{margin:0}
+.bopt select{font:inherit;padding:5px 8px;border-radius:6px;border:2px solid var(--line);background:var(--inner);color:var(--tx)}
+.hover{text-align:center;color:var(--mut);margin:0;font-size:.9rem;min-height:1.4em}
 </style>
 </head>
 <body>
@@ -100,6 +111,7 @@ main.one{grid-template-columns:1fr}
 <div class="panel" id="slotF"><div id="stageBox">
 <div class="stage">
 <canvas id="view" width="300" height="400"></canvas>
+<button class="spin" id="spinMain" type="button"></button>
 <canvas class="px" id="cOut" width="64" height="64"></canvas>
 <p id="msg">Sube tu skin para empezar.</p>
 </div>
@@ -126,12 +138,12 @@ main.one{grid-template-columns:1fr}
 </div>
 
 <div class="panel">
-<h2>Colores y accesorios</h2>
-<p class="note">Marca la piel, el cabello y los accesorios de cada skin en el editor.</p>
+<h2>Retocar</h2>
+<p class="note">Pinta o corrige cualquiera de las dos skins en el Editor.</p>
 <div class="btns"><button id="edBase" disabled>Editar tu skin</button><button id="edCloth" disabled>Editar skin nueva</button></div>
 </div>
 
-<div class="panel">
+<div class="panel" id="combine">
 <h2>Combinar</h2>
 <fieldset><legend>Cabello</legend>
 <div class="seg">
@@ -146,7 +158,7 @@ main.one{grid-template-columns:1fr}
 <label><input type="checkbox" id="p_arms" checked> Brazos</label>
 <label><input type="checkbox" id="p_legs" checked> Piernas</label>
 </div></fieldset>
-<fieldset><legend>Mis accesorios encima de la ropa nueva en</legend>
+<fieldset><legend>Mi segunda capa encima de la ropa nueva en</legend>
 <div class="grid">
 <label><input type="checkbox" id="k_head" checked> Cabeza</label>
 <label><input type="checkbox" id="k_torso"> Torso</label>
@@ -155,46 +167,59 @@ main.one{grid-template-columns:1fr}
 </div></fieldset>
 </div>
 </div>
-</main>
 
-<main class="view one" id="sec-editor" hidden><div class="panel">
-<div class="edhead">
-<div class="seg"><label><input type="radio" name="k" value="base" checked><span>Tu skin</span></label><label><input type="radio" name="k" value="cloth"><span>Skin nueva</span></label></div>
-<button class="main" id="edClose">Ver resultado</button>
-</div>
+<div class="panel wide">
+<h2>Piel y cabello</h2>
 <div class="edbody">
+<div id="benchF"></div>
 <div>
-<div class="seg vw"><label><input type="radio" name="vw" value="2d" checked><span>Plano</span></label><label><input type="radio" name="vw" value="3d"><span>3D</span></label></div>
-<canvas id="pick" width="640" height="640" aria-label="Textura de la skin"></canvas>
-<canvas id="pick3" hidden aria-label="Modelo 3D de la skin"></canvas>
-<label id="olWrap" class="mt" hidden><input type="checkbox" id="showOl" checked> Mostrar segunda capa</label>
-<p id="hover"></p></div>
-<div>
-<fieldset><legend>Herramienta</legend><div class="tools">
-<label><input type="radio" name="mode" value="skin" checked><span><b class="dot y"></b> Elegir piel</span></label>
-<label><input type="radio" name="mode" value="hair"><span><b class="dot r"></b> Elegir cabello</span></label>
-<label><input type="radio" name="mode" value="acc"><span><b class="dot b"></b> Pincel de accesorios</span></label>
-<label><input type="radio" name="mode" value="erase"><span>Borrador de accesorios</span></label>
-<label><input type="radio" name="mode" value="layer"><span>Borrar segunda capa</span></label>
+<fieldset><legend>Skin</legend><div class="seg"><label><input type="radio" name="fk" value="base" checked><span>Tu skin</span></label><label><input type="radio" name="fk" value="cloth"><span>Skin nueva</span></label></div></fieldset>
+<fieldset><legend>Al tocar un píxel</legend><div class="tools">
+<label><input type="radio" name="fmode" value="skin" checked><span><b class="dot y"></b> Añadir color de piel</span></label>
+<label><input type="radio" name="fmode" value="hair"><span><b class="dot r"></b> Añadir color de cabello</span></label>
 </div></fieldset>
-<small id="hint"></small>
+<small id="fHint"></small>
 <div class="chips"><span>Piel</span><div id="ch_skin"></div></div>
 <div class="chips"><span>Cabello</span><div id="ch_hair"></div></div>
 <label class="mt" for="tol">Tolerancia de color: <span id="tolV">12</span></label>
 <input type="range" id="tol" min="0" max="60" value="12">
-<div class="btns mt"><button id="btnAuto">Sugerencia automática</button><button id="btnClearAcc">Borrar lo pintado</button></div>
-<div class="btns mt"><button id="btnUndo" disabled>Deshacer borrado de capa</button></div>
-<label class="mt" for="accName">Guardar lo pintado como accesorio</label>
-<div class="btns"><input id="accName" placeholder="Nombre, p. ej. Lentes" maxlength="40"><button class="main" id="btnSaveAcc">Guardar</button></div>
-<div class="btns mt"><button class="main" id="btnPubAcc" hidden>Publicar para todos</button></div>
+<div class="btns mt"><button id="btnAuto">Sugerencia automática</button></div>
+</div>
+</div>
+</div>
+</main>
+
+<main class="view one" id="sec-editor" hidden><div class="panel">
+<div class="edbody">
+<div id="benchE"></div>
+<div>
+<fieldset><legend>Skin</legend><div class="seg"><label><input type="radio" name="ek" value="base" checked><span>Tu skin</span></label><label><input type="radio" name="ek" value="cloth"><span>Skin nueva</span></label></div></fieldset>
+<fieldset><legend>Herramienta</legend><div class="tools g2">
+<label><input type="radio" name="etool" value="pen" checked><span>Pincel <kbd>B</kbd></span></label>
+<label><input type="radio" name="etool" value="erase"><span>Borrador <kbd>E</kbd></span></label>
+<label><input type="radio" name="etool" value="pick"><span>Cuentagotas <kbd>I</kbd></span></label>
+<label><input type="radio" name="etool" value="fill"><span>Relleno <kbd>G</kbd></span></label>
+</div></fieldset>
+<fieldset><legend>Color</legend>
+<div class="crow"><input type="color" id="eCol" aria-label="Color del pincel"><code id="eHex"></code></div>
+<div class="rec" id="eRec"></div>
+</fieldset>
+<fieldset><legend>Tamaño del pincel</legend><div class="seg s3">
+<label><input type="radio" name="esz" value="1" checked><span>1</span></label><label><input type="radio" name="esz" value="2"><span>2</span></label><label><input type="radio" name="esz" value="3"><span>3</span></label>
+</div></fieldset>
+<div class="btns"><button id="eUndo" disabled>↶ Deshacer</button><button id="eRedo" disabled>↷ Rehacer</button></div>
+<div class="btns mt"><button id="eOpen">Abrir PNG</button><button id="eDl" disabled>Descargar</button></div>
+<div class="btns mt"><button class="main" id="edClose">Ver resultado</button></div>
+<small class="mt" id="eHint"></small>
+<small class="mt">Ctrl + Z deshace y Ctrl + Y rehace. Teclas 1, 2 y 3 cambian el tamaño. En 3D, arrastra fuera de la skin para girarla.</small>
 </div>
 </div>
 </div></main>
 
 <main class="view" id="sec-accesorios" hidden>
 <div class="panel" id="slotA"></div>
-<div class="side"><div class="panel">
-<h2>Accesorios</h2>
+<div class="side" id="accSide"><div class="panel">
+<div class="phead"><h2>Accesorios</h2><button class="main" id="btnCreate">Crear accesorio</button></div>
 <div class="auth" id="auth" hidden>
  <div id="authOut">
   <div class="row"><span class="note" style="margin:0">Inicia sesión para publicar accesorios.</span><button id="btnLogin">Iniciar sesión</button></div>
@@ -212,15 +237,48 @@ main.one{grid-template-columns:1fr}
  </div>
  <p class="note" id="accMsg" role="status"></p>
 </div>
-<p class="note" id="libNote">Actívalos sobre tu skin y muévelos: de lado a lado rodean la parte del cuerpo, y hacia arriba o abajo pasan a la cara superior o inferior. Para crear uno, píntalo en el Editor.</p>
+<p class="note" id="libNote">Actívalos sobre tu skin y muévelos: de lado a lado rodean la parte del cuerpo, y hacia arriba o abajo pasan a la cara superior o inferior.</p>
+<p class="note" id="libMsg" role="status"></p>
 <div id="lib"></div>
 </div></div>
+
+<div class="panel wide" id="creator" hidden>
+<div class="phead"><h2>Crear accesorio</h2><button id="crClose">Volver a la biblioteca</button></div>
+<div class="edbody">
+<div id="benchC"></div>
+<div>
+<fieldset><legend>Crear sobre</legend><div class="seg s3">
+<label><input type="radio" name="ck" value="base"><span>Tu skin</span></label><label><input type="radio" name="ck" value="cloth"><span>Skin nueva</span></label><label><input type="radio" name="ck" value="dummy" checked><span>Maniquí</span></label>
+</div></fieldset>
+<fieldset><legend>Herramienta</legend><div class="tools g2">
+<label><input type="radio" name="ctool" value="sel" checked><span>Seleccionar <kbd>S</kbd></span></label>
+<label><input type="radio" name="ctool" value="paint"><span>Pincel <kbd>B</kbd></span></label>
+<label><input type="radio" name="ctool" value="erase"><span>Borrador <kbd>E</kbd></span></label>
+<label><input type="radio" name="ctool" value="pick"><span>Cuentagotas <kbd>I</kbd></span></label>
+</div></fieldset>
+<fieldset><legend>Color</legend>
+<div class="crow"><input type="color" id="cCol" aria-label="Color del pincel"><code id="cHex"></code></div>
+<div class="rec" id="cRec"></div>
+</fieldset>
+<fieldset><legend>Tamaño del pincel</legend><div class="seg s3">
+<label><input type="radio" name="csz" value="1" checked><span>1</span></label><label><input type="radio" name="csz" value="2"><span>2</span></label><label><input type="radio" name="csz" value="3"><span>3</span></label>
+</div></fieldset>
+<label><input type="checkbox" id="cDim" checked> Atenuar la skin para ver el accesorio</label>
+<div class="btns mt"><button id="cUndo" disabled>↶ Deshacer</button><button id="cRedo" disabled>↷ Rehacer</button><button id="cClear">Limpiar</button></div>
+<small class="mt" id="cHint"></small>
+<label class="mt" for="accName">Nombre</label>
+<div class="btns"><input id="accName" class="txt" placeholder="p. ej. Lentes" maxlength="40"><button class="main" id="btnSaveAcc">Guardar</button></div>
+<div class="btns mt"><button class="main" id="btnPubAcc" hidden>Publicar para todos</button></div>
+</div>
+</div>
+</div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.0/bundles/skinview3d.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+const $$=s=>document.querySelectorAll(s);
 // Zonas de la textura 64x64: b = capa base, o = capa exterior. [x,y,ancho,alto]
 const R={
  head:{b:[[0,0,32,16]],o:[[32,0,32,16]]},
@@ -233,19 +291,9 @@ const HAIR_ZONES=[[8,0,8,8],[24,8,8,8],[40,0,8,8],[56,8,8,8]]; // arriba y atrá
 const HAIR_B=[[0,0,32,16],[16,16,24,16],[40,16,16,16],[32,48,16,16]];
 const HAIR_O=[[32,0,32,16],[16,32,24,16],[40,32,16,16],[48,48,16,16]];
 const S={base:null,cloth:null},P={base:{skin:[],hair:[]},cloth:{skin:[],hair:[]}};
-let cur='base',mode='skin',viewer=null,hov=null,painting=false;
-const M={base:new Uint8Array(4096),cloth:new Uint8Array(4096)}; // píxeles marcados como accesorio
 const NAMES={head:'Cabeza',torso:'Torso',arms:'Brazo',legs:'Pierna'};
-const HINTS={skin:'Toca un píxel para añadir su color como piel. Toca un color de la lista para quitarlo.',
- hair:'Toca un píxel para añadir su color como cabello. Toca un color de la lista para quitarlo.',
- acc:'Pinta los píxeles que quieres copiar tal cual. En la skin nueva se copian encima de la tuya; en tu skin se mantienen encima de la ropa nueva.',
- erase:'Pinta sobre los píxeles azules para quitarlos de los accesorios.',
- layer:'Toca o pinta sobre la segunda capa para borrarla, por ejemplo si tapa un accesorio. Puedes deshacerlo.'};
-const PAINT=['acc','erase','layer'],UNDO={base:[],cloth:[]};
-let v3=null,vw='2d',stroke=false;
-
-try{viewer=new skinview3d.SkinViewer({canvas:$('view'),width:300,height:400});viewer.autoRotate=true;}
-catch(e){$('view').hidden=true;}
+const PARTS=['head','body','rightArm','leftArm','rightLeg','leftLeg'];
+let viewer=null,SEC='fusionador';
 
 function toImageData(img){
  if(img.width!==64||(img.height!==64&&img.height!==32)){msg('Ese archivo no es una skin: debe medir 64×64 o 64×32 píxeles.');return null;}
@@ -262,6 +310,17 @@ const dist=(D,i,c)=>Math.hypot(D[i]-c[0],D[i+1]-c[1],D[i+2]-c[2]);
 const near=(D,i,list,th)=>D[i+3]>0&&list.some(c=>dist(D,i,c)<=th);
 const cp=(D,Sr,i)=>{for(let k=0;k<4;k++)D[i+k]=Sr[i+k];};
 const tol=()=>+$('tol').value;
+const hex=c=>'#'+c.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
+const unhex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const isSlim=d=>d.data[(20*64+54)*4+3]===0;
+const mdlOf=d=>d&&isSlim(d)?'slim':'default';
+function canvasOf(d){const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').putImageData(d,0,0);return c;}
+function pickFile(cb){const inp=document.createElement('input');inp.type='file';inp.accept='image/png';inp.onchange=()=>inp.files[0]&&loadSrc(URL.createObjectURL(inp.files[0]),cb);inp.click();}
+function part(X,Y){
+ for(const p in R)for(const L of['b','o'])for(const[x,y,w,h]of R[p][L])
+  if(X>=x&&X<x+w&&Y>=y&&Y<y+h)return NAMES[p]+(L==='b'?', capa base':', segunda capa');
+ return 'Zona sin uso';
+}
 
 // Cada parte del cuerpo es una caja: [x0,y0,ancho,alto,fondo]. Capa base y segunda capa por separado.
 const BOX=[[0,0,8,8,8],[32,0,8,8,8],[16,16,8,12,4],[16,32,8,12,4],[40,16,4,12,4],[40,32,4,12,4],
@@ -286,6 +345,325 @@ BOX.forEach(([x0,y0,W,H,D],b)=>{
  const vs=[];for(let v=0;v<H;v++)vs.push(v);for(let d=0;d<Math.max(W,D);d++)vs.push(-1-d,H+d);
  for(const v of vs)for(let u=0;u<2*D+2*W;u++){const p=fwd(b,u,v);if(p){const n=p[1]*64+p[0];if(!INV[n])INV[n]={b,u,v};}}
 });
+// Píxeles que cubre el pincel: se reparte sobre la superficie de la caja, así rodea las esquinas
+function brushCells(n,size){
+ if(size<2)return[n];
+ const off=size===2?[0,1]:[-1,0,1],out=new Set(),I=INV[n],x=n%64,y=n>>6;
+ for(const dv of off)for(const du of off){
+  if(I){const p=fwd(I.b,I.u+du,I.v+dv);if(p)out.add(p[1]*64+p[0]);}
+  else{const X=x+du,Y=y+dv;if(X>=0&&X<64&&Y>=0&&Y<64&&!INV[Y*64+X])out.add(Y*64+X);}
+ }
+ return[...out];
+}
+// Relleno: píxeles conectados del mismo color dentro de la misma parte del cuerpo
+function flood(D,n,col){
+ const t=D.slice(n*4,n*4+4),b=INV[n]?INV[n].b:-1,seen=new Uint8Array(4096),stk=[n];
+ if(t[0]===col[0]&&t[1]===col[1]&&t[2]===col[2]&&t[3]===255)return;
+ const same=m=>{const i=m*4;return D[i]===t[0]&&D[i+1]===t[1]&&D[i+2]===t[2]&&D[i+3]===t[3]&&(INV[m]?INV[m].b:-1)===b;};
+ while(stk.length){const m=stk.pop();if(seen[m]||!same(m))continue;seen[m]=1;
+  const i=m*4;D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=255;
+  const x=m%64;if(x>0)stk.push(m-1);if(x<63)stk.push(m+1);if(m>=64)stk.push(m-64);if(m<4032)stk.push(m+64);}
+}
+// Historial para Ctrl+Z / Ctrl+Y
+const Hist=()=>({u:[],r:[]});
+function hSnap(h,a){h.u.push(a.slice());if(h.u.length>100)h.u.shift();h.r.length=0;}
+function hStep(h,a,back){const f=back?h.u:h.r,t=back?h.r:h.u;if(!f.length)return false;t.push(a.slice());a.set(f.pop());return true;}
+// Maniquí gris para crear accesorios sin skin
+const DUMMY=(()=>{const d=new ImageData(64,64),A=d.data;
+ const fill=(x0,y0,w,h,v)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const i=(y*64+x)*4;A[i]=v;A[i+1]=v;A[i+2]=v+8;A[i+3]=255;}};
+ BOX.forEach(([x0,y0,W,H,D],b)=>{if(b%2)return;
+  fill(x0+D,y0,W,D,178);fill(x0+D+W,y0,W,D,118);fill(x0,y0+D,D,H,142);fill(x0+D,y0+D,W,H,160);fill(x0+D+W,y0+D,D,H,142);fill(x0+2*D+W,y0+D,W,H,128);});
+ return d;})();
+
+// ---------- Giro automático: se pausa al mover la skin a mano y se reanuda con el botón ----------
+function spin(v,btn){
+ const set=on=>{v.autoRotate=on;btn.textContent=on?'⏸ Pausar giro':'▶ Reanudar giro';btn.setAttribute('aria-pressed',String(!on));};
+ btn.onclick=()=>set(!v.autoRotate);
+ if(v.controls)v.controls.addEventListener('start',()=>set(false));
+ set(true);return set;
+}
+try{viewer=new skinview3d.SkinViewer({canvas:$('view'),width:300,height:400});spin(viewer,$('spinMain'));}
+catch(e){viewer=null;$('view').hidden=true;$('spinMain').hidden=true;}
+
+// ---------- Qué píxel de la skin está bajo el puntero en 3D ----------
+// Lanza un rayo desde la cámara contra las cajas del modelo y lee la UV del triángulo tocado.
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function pick3(v,cv,cx,cy,lyr,tex){
+ const r=cv.getBoundingClientRect(),nx=(cx-r.left)/r.width*2-1,ny=1-(cy-r.top)/r.height*2;
+ if(nx<-1||nx>1||ny<-1||ny>1)return null;
+ const cam=v.camera,V=cam.position.constructor,Mx=cam.matrixWorld.constructor;
+ v.scene.updateMatrixWorld(true);cam.updateMatrixWorld();
+ const o=new V(nx,ny,-1).unproject(cam),f=new V(nx,ny,1).unproject(cam),sk=v.playerObject.skin;
+ const hits=[],inv=new Mx(),lo=new V(),lf=new V(),wp=new V();
+ if(!sk.visible)return null;
+ for(const p of PARTS){const bp=sk[p];if(!bp||!bp.visible)continue;
+  for(const outer of[false,true]){const m=outer?bp.outerLayer:bp.innerLayer;
+   if(!m||!m.visible||(lyr==='base'&&outer)||(lyr==='outer'&&!outer))continue;
+   inv.copy(m.matrixWorld).invert();lo.copy(o).applyMatrix4(inv);lf.copy(f).applyMatrix4(inv);
+   const O=[lo.x,lo.y,lo.z],Dd=[lf.x-lo.x,lf.y-lo.y,lf.z-lo.z],g=m.geometry,Pp=g.attributes.position,U=g.attributes.uv,I=g.index,cnt=I?I.count:Pp.count;
+   for(let t=0;t<cnt;t+=3){
+    const ids=I?[I.getX(t),I.getX(t+1),I.getX(t+2)]:[t,t+1,t+2];
+    const [A,Bv,Cv]=ids.map(k=>[Pp.getX(k),Pp.getY(k),Pp.getZ(k)]);
+    const e1=sub(Bv,A),e2=sub(Cv,A),pv=cross(Dd,e2),det=dot(e1,pv);if(Math.abs(det)<1e-12)continue;
+    const id=1/det,tv=sub(O,A),a=dot(tv,pv)*id;if(a<0||a>1)continue;
+    const qv=cross(tv,e1),b=dot(Dd,qv)*id;if(b<0||a+b>1)continue;
+    const s=dot(e2,qv)*id;if(s<=0)continue;
+    const us=ids.map(k=>U.getX(k)*64),vs=ids.map(k=>(1-U.getY(k))*64),w0=1-a-b;
+    const cl=(val,arr)=>Math.min(Math.max(val,Math.min(...arr)+1e-3),Math.max(...arr)-1e-3);
+    const x=Math.floor(cl(us[0]*w0+us[1]*a+us[2]*b,us)),y=Math.floor(cl(vs[0]*w0+vs[1]*a+vs[2]*b,vs));
+    if(x<0||y<0||x>63||y>63)continue;
+    wp.set(O[0]+Dd[0]*s,O[1]+Dd[1]*s,O[2]+Dd[2]*s).applyMatrix4(m.matrixWorld);
+    hits.push({d:wp.distanceTo(o),x,y,n:y*64+x,outer});
+   }
+  }
+ }
+ hits.sort((a,b)=>a.d-b.d);
+ // En "lo que se ve", un píxel transparente de la segunda capa deja pasar el rayo a la capa base
+ for(const h of hits){if(lyr==='auto'&&h.outer&&!tex.data[h.n*4+3])continue;return h;}
+ return null;
+}
+
+// ---------- Lienzo de skin reutilizable (vista plana y 3D) ----------
+// o: {id, def, layers, tex(is3)->ImageData, skin()->ImageData, model(), overlay(ctx,Z), cells(hit), down(hit,e)->bool, move(hit), up(), idle(is3)}
+const Z=10;
+function makeBench(root,o){
+ root.classList.add('bench');
+ root.innerHTML=`<div class="seg vw"><label><input type="radio" name="vw_${o.id}" value="2d"><span>Plano</span></label><label><input type="radio" name="vw_${o.id}" value="3d"><span>3D</span></label></div>
+<canvas class="b2d" width="640" height="640" aria-label="Textura de la skin"></canvas>
+<div class="b3w" hidden><canvas class="b3d" aria-label="Modelo 3D de la skin"></canvas></div>
+<div class="bopt" hidden>${o.layers?`<label>Pintar en <select class="lyr"><option value="auto">Lo que se ve</option><option value="base">Capa base</option><option value="outer">Segunda capa</option></select></label>`:''}
+<label><input type="checkbox" class="ol" checked> Segunda capa</label><button type="button" class="spin"></button></div>
+<p class="hover"></p>`;
+ const q=s=>root.querySelector(s),c2=q('.b2d'),w3=q('.b3w'),c3=q('.b3d'),opt=q('.bopt'),hv=q('.hover');
+ const B={is3:false,v:null,tex:null,hov:null,cells:null,paint:false,last:null,lastN:-1,raf:0,vis:false,first:true,setSpin:null};
+ const tc=document.createElement('canvas');tc.width=tc.height=64;const tx=tc.getContext('2d');
+ function init3(){
+  if(B.v)return true;
+  try{B.v=new skinview3d.SkinViewer({canvas:c3,width:560,height:560});
+   if(B.v.globalLight)B.v.globalLight.intensity=1; // luz plana: colores exactos
+   if(B.v.cameraLight)B.v.cameraLight.intensity=0;
+  }catch(e){B.v=null;return false;}
+  B.setSpin=spin(B.v,q('.spin'));return true;
+ }
+ function pauseR(){if(!B.v)return;const run=B.vis&&B.is3;if(run&&B.v.renderPaused&&B.v.clock)B.v.clock.getDelta();B.v.renderPaused=!run;}
+ function setOl(){if(!B.v)return;const on=q('.ol').checked,sk=B.v.playerObject.skin;for(const p of PARTS)if(sk[p]&&sk[p].outerLayer)sk[p].outerLayer.visible=on;}
+ function setView(v){
+  if(v==='3d'&&!init3()){v='2d';hv.textContent='La vista 3D no pudo cargarse en este navegador.';}
+  B.is3=v==='3d';q(`input[value="${v}"]`).checked=true;
+  c2.hidden=B.is3;w3.hidden=!B.is3;opt.hidden=!B.is3;hover(null);pauseR();refresh();
+ }
+ function refresh(){if(!B.raf)B.raf=requestAnimationFrame(render);}
+ function render(){
+  B.raf=0;if(!B.vis)return;B.tex=o.tex(B.is3);
+  if(B.is3){
+   if(!B.v)return;
+   if(!B.tex){B.v.resetSkin();return;}
+   let t=B.tex;
+   if(B.cells&&!B.paint){t=new ImageData(new Uint8ClampedArray(t.data),64,64);for(const n of B.cells){const i=n*4;for(let k=0;k<3;k++)t.data[i+k]=(t.data[i+k]+255)/2;}}
+   tx.putImageData(t,0,0);B.v.loadSkin(tc,{model:o.model()});setOl();return;
+  }
+  const x=c2.getContext('2d');x.clearRect(0,0,640,640);if(!B.tex)return;
+  tx.putImageData(B.tex,0,0);x.imageSmoothingEnabled=false;x.drawImage(tc,0,0,640,640);
+  x.fillStyle='rgba(128,128,128,.3)';
+  for(let k=0;k<=64;k++){const w=k%8?1:2;x.fillRect(k*Z,0,w,640);x.fillRect(0,k*Z,640,w);}
+  if(o.overlay)o.overlay(x);
+  if(B.cells){x.lineWidth=2;x.strokeStyle='#fff';for(const n of B.cells)x.strokeRect((n%64)*Z+1,(n>>6)*Z+1,Z-2,Z-2);}
+ }
+ function hitAt(cx,cy){
+  if(B.is3){if(!B.v||!B.tex)return null;const l=q('.lyr');return pick3(B.v,c3,cx,cy,l?l.value:'auto',B.tex);}
+  const r=c2.getBoundingClientRect(),X=Math.floor((cx-r.left)/r.width*64),Y=Math.floor((cy-r.top)/r.height*64);
+  return X<0||Y<0||X>63||Y>63?null:{x:X,y:Y,n:Y*64+X};
+ }
+ function hover(h){
+  B.hov=h;B.cells=h?(o.cells?o.cells(h):[h.n]):null;w3.classList.toggle('on',!!h);
+  if(!h)hv.textContent=o.idle?o.idle(B.is3):'';
+  else{const d=(o.skin&&o.skin())||B.tex,i=h.n*4,D=d?d.data:null;
+   hv.textContent=part(h.x,h.y)+' · '+(D&&D[i+3]?hex([D[i],D[i+1],D[i+2]]):'transparente');}
+  refresh();
+ }
+ function start(h,e,el){
+  B.last=[e.clientX,e.clientY];B.lastN=h.n;
+  if(o.down(h,e)){B.paint=true;try{el.setPointerCapture(e.pointerId);}catch(_){}}
+  hover(h);
+ }
+ function moveEv(e){
+  if(B.paint){ // puntos intermedios para que un trazo rápido no deje huecos
+   const l=B.last,r=(B.is3?c3:c2).getBoundingClientRect(),step=B.is3?3:Math.max(1,r.width/160);
+   const k=Math.max(1,Math.ceil(Math.hypot(e.clientX-l[0],e.clientY-l[1])/step));
+   for(let i=1;i<=k;i++){const h=hitAt(l[0]+(e.clientX-l[0])*i/k,l[1]+(e.clientY-l[1])*i/k);if(h&&h.n!==B.lastN){B.lastN=h.n;o.move(h);}}
+   B.last=[e.clientX,e.clientY];refresh();return;
+  }
+  if(e.buttons)return; // está girando el modelo
+  hover(hitAt(e.clientX,e.clientY));
+ }
+ function end(){if(B.paint){B.paint=false;B.last=null;o.up();refresh();}}
+ c2.addEventListener('pointerdown',e=>{if(e.button>0)return;const h=hitAt(e.clientX,e.clientY);if(!h)return;e.preventDefault();start(h,e,c2);});
+ // Fase de captura en el contenedor: si se toca la skin, el evento no llega a los controles de giro
+ w3.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;const h=hitAt(e.clientX,e.clientY);if(!h)return; // fuera de la skin: gira
+  e.stopPropagation();e.preventDefault();if(B.setSpin)B.setSpin(false);start(h,e,w3);
+ },true);
+ for(const el of[c2,w3]){
+  el.addEventListener('pointermove',moveEv);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('pointerleave',()=>{if(!B.paint)hover(null);});
+ }
+ q('.ol').onchange=()=>{setOl();refresh();};
+ if(q('.lyr'))q('.lyr').onchange=()=>hover(null);
+ $$(`input[name=vw_${o.id}]`).forEach(r=>r.onchange=()=>setView(r.value));
+ q(`input[value="${o.def||'2d'}"]`).checked=true;
+ return{
+  refresh,
+  show(on){B.vis=on;if(on&&B.first){B.first=false;setView(o.def||'2d');}pauseR();if(on){hover(null);refresh();}},
+  hint(){if(!B.hov&&!B.paint)hv.textContent=o.idle?o.idle(B.is3):'';}
+ };
+}
+
+// ---------- Fusionador: piel y cabello ----------
+const F={k:'base',mode:'skin'};
+const F_HINT={skin:'Toca un píxel de la skin para añadir su color como piel. Toca un color de la lista para quitarlo.',
+ hair:'Toca un píxel de la skin para añadir su color como cabello. Toca un color de la lista para quitarlo.'};
+function markTex(d){ // la skin con piel y cabello teñidos
+ const o=new ImageData(new Uint8ClampedArray(d.data),64,64),D=o.data,th=tol(),pl=P[F.k];
+ for(let n=0;n<4096;n++){const i=n*4;if(!D[i+3])continue;
+  const col=near(d.data,i,pl.hair,th)?[255,59,59]:near(d.data,i,pl.skin,th)?[255,216,74]:null;
+  if(col)for(let k=0;k<3;k++)D[i+k]=(D[i+k]+col[k]*1.5)/2.5;}
+ return o;
+}
+const bF=makeBench($('benchF'),{id:'f',def:'2d',
+ tex:is3=>S[F.k]?(is3?markTex(S[F.k]):S[F.k]):null,
+ skin:()=>S[F.k],model:()=>mdlOf(S[F.k]),
+ overlay(x){const d=S[F.k],th=tol(),pl=P[F.k];if(!d)return;
+  for(let n=0;n<4096;n++){const i=n*4,X=n%64,Y=n>>6,h=near(d.data,i,pl.hair,th),s=!h&&near(d.data,i,pl.skin,th);
+   if(h||s){x.fillStyle='#000';x.fillRect(X*Z+2,Y*Z+2,6,6);x.fillStyle=h?'#ff3b3b':'#ffd84a';x.fillRect(X*Z+3,Y*Z+3,4,4);}}},
+ down(h){const d=S[F.k];if(!d)return false;const i=h.n*4;if(!d.data[i+3])return false;
+  const c=[d.data[i],d.data[i+1],d.data[i+2]],L=P[F.k][F.mode];if(!L.some(q=>q+''===c+''))L.push(c);
+  fRefresh();update();return false;},
+ idle:is3=>!S[F.k]?'Sube esta skin primero.':is3?'Toca la skin para elegir un color. Arrastra fuera de ella para girarla.':'Toca un píxel para elegir su color.'
+});
+function renderChips(){
+ for(const m of['skin','hair'])$('ch_'+m).innerHTML=P[F.k][m].map((c,j)=>
+  `<button class="chip" style="background:rgb(${c})" data-m="${m}" data-j="${j}" aria-label="Quitar color rgb(${c})"></button>`).join('')||'<small>Ninguno</small>';
+}
+function fRefresh(){renderChips();bF.refresh();}
+$$('.chips').forEach(el=>el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;P[F.k][b.dataset.m].splice(+b.dataset.j,1);fRefresh();update();});
+$$('input[name=fk]').forEach(r=>r.onchange=()=>{F.k=r.value;fRefresh();bF.hint();});
+$$('input[name=fmode]').forEach(r=>r.onchange=()=>{F.mode=r.value;$('fHint').textContent=F_HINT[F.mode];});
+$('fHint').textContent=F_HINT.skin;
+$('btnAuto').onclick=()=>{if(S[F.k]){autoPal(F.k);fRefresh();update();}};
+$('tol').oninput=()=>{$('tolV').textContent=$('tol').value;bF.refresh();update();};
+
+function freq(d,rects){
+ const m={};each(rects,i=>{const D=d.data;if(D[i+3]===0)return;const k=D[i]+','+D[i+1]+','+D[i+2];m[k]=(m[k]||0)+1;});
+ return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(e=>e[0].split(',').map(Number));
+}
+// Sugerencia inicial: piel = color más repetido en la cara; cabello = más repetidos arriba/atrás
+function autoPal(k){
+ const d=S[k],skin=freq(d,[[8,8,8,8]]).slice(0,1);
+ const hair=freq(d,HAIR_ZONES).filter(c=>!skin[0]||Math.hypot(c[0]-skin[0][0],c[1]-skin[0][1],c[2]-skin[0][2])>30).slice(0,4);
+ P[k]={skin,hair};
+}
+
+// ---------- Color, recientes, tamaño y herramienta (Editor y Crear) ----------
+function wireTools(pfx,st,hints,hintEl,bench){
+ st.setCol=c=>{st.col=c.slice(0,3);$(pfx+'Col').value=hex(st.col);$(pfx+'Hex').textContent=hex(st.col);};
+ $(pfx+'Col').oninput=e=>st.setCol(unhex(e.target.value));
+ st.rec=[];
+ st.addRec=()=>{const h=hex(st.col);st.rec=[h,...st.rec.filter(x=>x!==h)].slice(0,14);
+  $(pfx+'Rec').innerHTML=st.rec.map(h=>`<button class="chip" style="background:${h}" data-h="${h}" aria-label="Usar ${h}"></button>`).join('');};
+ $(pfx+'Rec').onclick=e=>{const b=e.target.closest('[data-h]');if(b)st.setCol(unhex(b.dataset.h));};
+ st.setSize=n=>{st.size=n;$$(`input[name=${pfx}sz]`).forEach(r=>r.checked=+r.value===n);};
+ $$(`input[name=${pfx}sz]`).forEach(r=>r.onchange=()=>st.setSize(+r.value));
+ st.setTool=t=>{st.tool=t;$$(`input[name=${pfx}tool]`).forEach(r=>r.checked=r.value===t);$(hintEl).textContent=hints[t];bench().refresh();};
+ $$(`input[name=${pfx}tool]`).forEach(r=>r.onchange=()=>st.setTool(r.value));
+ st.setCol(st.col);$(hintEl).textContent=hints[st.tool];
+}
+
+// ---------- Editor de skins ----------
+const E={k:'base',tool:'pen',col:[214,58,58],size:1,H:{base:Hist(),cloth:Hist()}};
+const E_HINT={pen:'Pinta con el color elegido. Alt + clic toma el color sin cambiar de herramienta.',
+ erase:'Vuelve transparentes los píxeles. En la segunda capa deja ver la capa base.',
+ pick:'Toca un píxel para copiar su color.',
+ fill:'Rellena con el color los píxeles iguales y conectados de la misma parte del cuerpo.'};
+function ePaint(h){
+ const D=S[E.k].data;
+ for(const n of brushCells(h.n,E.size)){const i=n*4;
+  if(E.tool==='erase'){D[i]=D[i+1]=D[i+2]=D[i+3]=0;}else{D[i]=E.col[0];D[i+1]=E.col[1];D[i+2]=E.col[2];D[i+3]=255;}}
+}
+function eBtns(){const h=E.H[E.k];$('eUndo').disabled=!S[E.k]||!h.u.length;$('eRedo').disabled=!S[E.k]||!h.r.length;$('eDl').disabled=!S[E.k];}
+function eDone(){thumbs();update();bE.refresh();bF.refresh();bC.refresh();eBtns();}
+function eUndo(back){const d=S[E.k];if(d&&hStep(E.H[E.k],d.data,back))eDone();}
+const bE=makeBench($('benchE'),{id:'e',def:'3d',layers:true,
+ tex:()=>S[E.k]||null,skin:()=>S[E.k],model:()=>mdlOf(S[E.k]),
+ cells:h=>E.tool==='pen'||E.tool==='erase'?brushCells(h.n,E.size):[h.n],
+ down(h,e){const d=S[E.k];if(!d)return false;
+  if(E.tool==='pick'||e.altKey){const i=h.n*4;if(d.data[i+3])E.setCol([d.data[i],d.data[i+1],d.data[i+2]]);else $('eHint').textContent='Ese píxel es transparente.';return false;}
+  hSnap(E.H[E.k],d.data);
+  if(E.tool==='fill'){flood(d.data,h.n,E.col);E.addRec();eDone();return false;}
+  ePaint(h);bE.refresh();return true;},
+ move:h=>ePaint(h),
+ up(){if(E.tool==='pen')E.addRec();eDone();},
+ idle:is3=>!S[E.k]?'Esta skin está vacía: toca «Abrir PNG» o súbela en el Fusionador.':is3?'Toca la skin para pintar. Arrastra fuera de ella para girarla.':''
+});
+wireTools('e',E,E_HINT,'eHint',()=>bE);
+$$('input[name=ek]').forEach(r=>r.onchange=()=>{E.k=r.value;eBtns();bE.refresh();bE.hint();});
+$('eUndo').onclick=()=>eUndo(true);$('eRedo').onclick=()=>eUndo(false);
+$('eOpen').onclick=()=>pickFile(d=>setSkin(E.k,d));
+$('eDl').onclick=()=>{if(!S[E.k])return;const a=document.createElement('a');a.href=canvasOf(S[E.k]).toDataURL();a.download=E.k==='base'?'mi_skin_editada.png':'skin_nueva_editada.png';a.click();};
+function openEd(k){E.k=k;$$('input[name=ek]').forEach(r=>r.checked=r.value===k);eBtns();location.hash='editor';}
+$('edBase').onclick=()=>openEd('base');
+$('edCloth').onclick=()=>openEd('cloth');
+$('edClose').onclick=()=>{location.hash='fusionador';};
+
+// ---------- Accesorios › Crear ----------
+const C={k:'dummy',tool:'sel',col:[59,180,255],size:1,L:new Uint8ClampedArray(16384),H:Hist(),open:false};
+const C_HINT={sel:'Toca o arrastra sobre la skin para copiar esos píxeles al accesorio.',
+ paint:'Pinta el accesorio directamente con el color elegido.',
+ erase:'Quita píxeles del accesorio. La skin no cambia.',
+ pick:'Toca un píxel para copiar su color.'};
+const cSrc=()=>C.k!=='dummy'&&S[C.k]?S[C.k]:DUMMY;
+function cTex(){
+ const s=cSrc().data,o=new ImageData(64,64),D=o.data,L=C.L,dim=$('cDim').checked&&L.some((v,i)=>i%4===3&&v);
+ for(let i=0;i<16384;i+=4){
+  if(L[i+3]){for(let k=0;k<4;k++)D[i+k]=L[i+k];continue;}
+  for(let k=0;k<3;k++)D[i+k]=dim?s[i+k]*.35+60:s[i+k];D[i+3]=s[i+3];
+ }
+ return o;
+}
+function cApply(h){
+ const s=cSrc().data,L=C.L;
+ for(const n of brushCells(h.n,C.size)){const i=n*4;
+  if(C.tool==='sel'){if(s[i+3])for(let k=0;k<4;k++)L[i+k]=s[i+k];}
+  else if(C.tool==='paint'){L[i]=C.col[0];L[i+1]=C.col[1];L[i+2]=C.col[2];L[i+3]=255;}
+  else L[i]=L[i+1]=L[i+2]=L[i+3]=0;}
+}
+function cBtns(){$('cUndo').disabled=!C.H.u.length;$('cRedo').disabled=!C.H.r.length;}
+function cUndo(back){if(hStep(C.H,C.L,back)){bC.refresh();cBtns();}}
+const bC=makeBench($('benchC'),{id:'c',def:'3d',layers:true,
+ tex:()=>cTex(),model:()=>mdlOf(cSrc()),
+ overlay(x){x.lineWidth=2;x.strokeStyle='#3bb4ff';for(let n=0;n<4096;n++)if(C.L[n*4+3])x.strokeRect((n%64)*Z+2,(n>>6)*Z+2,Z-4,Z-4);},
+ cells:h=>C.tool==='pick'?[h.n]:brushCells(h.n,C.size),
+ down(h,e){
+  if(C.tool==='pick'||e.altKey){const t=cTex().data,i=h.n*4,src=C.L[i+3]?C.L:cSrc().data;
+   if(t[i+3])C.setCol([src[i],src[i+1],src[i+2]]);return false;}
+  hSnap(C.H,C.L);cApply(h);bC.refresh();return true;},
+ move:h=>cApply(h),
+ up(){if(C.tool==='paint')C.addRec();cBtns();},
+ idle:is3=>is3?'Toca la skin para seleccionar o pintar. Arrastra fuera de ella para girarla.':''
+});
+wireTools('c',C,C_HINT,'cHint',()=>bC);
+function cSync(){$$('input[name=ck]').forEach(r=>{r.disabled=r.value!=='dummy'&&!S[r.value];r.checked=r.value===C.k;});}
+$$('input[name=ck]').forEach(r=>r.onchange=()=>{C.k=r.value;bC.refresh();});
+$('cDim').onchange=()=>bC.refresh();
+$('cUndo').onclick=()=>cUndo(true);$('cRedo').onclick=()=>cUndo(false);
+$('cClear').onclick=()=>{if(!C.L.some(v=>v))return;hSnap(C.H,C.L);C.L.fill(0);bC.refresh();cBtns();};
+function openCreator(on){
+ C.open=on;$('creator').hidden=!on;$('slotA').hidden=on;$('accSide').hidden=on;
+ if(on){if(C.k==='dummy'||!S[C.k])C.k=S.base?'base':S.cloth?'cloth':'dummy';cSync();cBtns();$('libMsg').textContent='';}
+ bC.show(on&&SEC==='accesorios');
+}
+$('btnCreate').onclick=()=>openCreator(true);
+$('crClose').onclick=()=>openCreator(false);
 
 // ---------- Catálogo compartido (Supabase) ----------
 // Pega aquí la URL del proyecto y la anon key (o publishable key). Son públicas por diseño:
@@ -331,7 +709,7 @@ function renderLib(){
  <label><input type="checkbox" data-a="cv" data-id="${id}" ${s.cover?'checked':''}> Cubrir la segunda capa</label>
  <div class="mv">${MOVES.map(([t,x,y,n])=>`<button data-a="mv" data-id="${id}" data-x="${x}" data-y="${y}" aria-label="Mover hacia ${n}">${t}</button>`).join('')}
  <button data-a="rs" data-id="${id}">Posición original</button>${!a.shared||CAN?`<button data-a="del" data-id="${id}" aria-label="Eliminar ${esc(a.name)}">✕</button>`:''}</div></div>`;}).join('')
- :'<small>Todavía no hay accesorios. Créalos en el Editor.</small>';
+ :'<small>Todavía no hay accesorios. Toca «Crear accesorio» para hacer uno.</small>';
 }
 async function loadShared(){
  if(!sb)return;
@@ -406,159 +784,26 @@ async function initAuth(){
  renderAuth();await checkAllowed();
 }
 
-function freq(d,rects){
- const m={};each(rects,i=>{const D=d.data;if(D[i+3]===0)return;const k=D[i]+','+D[i+1]+','+D[i+2];m[k]=(m[k]||0)+1;});
- return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(e=>e[0].split(',').map(Number));
-}
-// Sugerencia inicial: piel = color más repetido en la cara; cabello = más repetidos arriba/atrás
-function autoPal(k){
- const d=S[k],skin=freq(d,[[8,8,8,8]]).slice(0,1);
- const hair=freq(d,HAIR_ZONES).filter(c=>!skin[0]||Math.hypot(c[0]-skin[0][0],c[1]-skin[0][1],c[2]-skin[0][2])>30).slice(0,4);
- P[k]={skin,hair};
-}
-
-const Z=10;
-function drawPick(){
- const c=$('pick'),x=c.getContext('2d'),d=S[cur];x.clearRect(0,0,640,640);renderChips();
- if(!d)return;
- const t=document.createElement('canvas');t.width=t.height=64;t.getContext('2d').putImageData(d,0,0);
- x.imageSmoothingEnabled=false;x.drawImage(t,0,0,640,640);
- x.fillStyle='rgba(128,128,128,.3)';
- for(let k=0;k<=64;k++){const w=k%8?1:2;x.fillRect(k*Z,0,w,640);x.fillRect(0,k*Z,640,w);}
- const th=tol(),m=M[cur];x.lineWidth=2;x.strokeStyle='#3bb4ff';
- for(let y=0;y<64;y++)for(let X=0;X<64;X++){const i=(y*64+X)*4;
-  if(m[i>>2])x.strokeRect(X*Z+2,y*Z+2,Z-4,Z-4);
-  const h=near(d.data,i,P[cur].hair,th),s=near(d.data,i,P[cur].skin,th);
-  if(h||s){x.fillStyle='#000';x.fillRect(X*Z+2,y*Z+2,6,6);x.fillStyle=h?'#ff3b3b':'#ffd84a';x.fillRect(X*Z+3,y*Z+3,4,4);}}
- if(hov){x.strokeStyle='#fff';x.strokeRect(hov[0]*Z+1,hov[1]*Z+1,Z-2,Z-2);}
-}
-function part(X,Y){
- for(const p in R)for(const L of['b','o'])for(const[x,y,w,h]of R[p][L])
-  if(X>=x&&X<x+w&&Y>=y&&Y<y+h)return NAMES[p]+(L==='b'?', capa base':', segunda capa');
- return 'Zona sin uso';
-}
-function renderChips(){
- for(const m of['skin','hair'])$('ch_'+m).innerHTML=P[cur][m].map((c,j)=>
-  `<button class="chip" style="background:rgb(${c})" data-m="${m}" data-j="${j}" aria-label="Quitar color rgb(${c})"></button>`).join('')||'<small>Ninguno</small>';
-}
-const pk=$('pick');
-function cell(e){const r=pk.getBoundingClientRect(),X=Math.floor((e.clientX-r.left)/r.width*64),Y=Math.floor((e.clientY-r.top)/r.height*64);return X<0||Y<0||X>63||Y>63?null:[X,Y];}
-function isOuter(X,Y){for(const p in R)for(const[x,y,w,h]of R[p].o)if(X>=x&&X<x+w&&Y>=y&&Y<y+h)return true;return false;}
-// Aplica la herramienta actual a un píxel [x,y] de la textura
-function act(p){
- const d=S[cur];if(!p||!d)return;const n=p[1]*64+p[0],i=n*4;
- if(mode==='acc'||mode==='erase'){M[cur][n]=mode==='acc'?1:0;return;}
- if(mode==='layer'){
-  if(!isOuter(p[0],p[1])||!d.data[i+3])return;
-  if(!stroke){UNDO[cur].push(new Uint8ClampedArray(d.data));stroke=true;$('btnUndo').disabled=false;}
-  d.data[i+3]=0;return;
- }
- if(d.data[i+3]===0)return;
- const c=[d.data[i],d.data[i+1],d.data[i+2]],L=P[cur][mode];
- if(!L.some(q=>q+''===c+''))L.push(c);
-}
-function thumbs(){if(S.base)draw('cBase',S.base);if(S.cloth)draw('cCloth',S.cloth);}
-function endStroke(){thumbs();refresh();}
-function info(p){
- const d=S[cur];if(!p||!d){$('hover').textContent='';return;}
- const i=(p[1]*64+p[0])*4,D=d.data;
- const col=D[i+3]?'#'+[D[i],D[i+1],D[i+2]].map(v=>v.toString(16).padStart(2,'0')).join(''):'transparente';
- $('hover').textContent=part(p[0],p[1])+' · '+col;
-}
-pk.onpointerdown=e=>{
- const p=cell(e);if(!p||!S[cur])return;stroke=false;
- if(PAINT.includes(mode)){painting=true;pk.setPointerCapture(e.pointerId);act(p);drawPick();}
- else{act(p);endStroke();}
-};
-pk.onpointermove=e=>{const p=cell(e);hov=p;if(painting)act(p);info(p);drawPick();};
-pk.onpointerup=pk.onpointercancel=()=>{if(painting){painting=false;endStroke();}};
-
-// ---------- Vista 3D del editor ----------
-const isSlim=d=>d.data[(20*64+54)*4+3]===0;
-const mdl=d=>({model:isSlim(d)?'slim':'default'});
-function markTex(d){ // la skin con piel, cabello y accesorios teñidos
- const c=document.createElement('canvas');c.width=c.height=64;
- const o=new ImageData(new Uint8ClampedArray(d.data),64,64),D=o.data,th=tol(),m=M[cur];
- for(let n=0;n<4096;n++){const i=n*4;if(!D[i+3])continue;
-  const col=m[n]?[59,180,255]:near(d.data,i,P[cur].hair,th)?[255,59,59]:near(d.data,i,P[cur].skin,th)?[255,216,74]:null;
-  if(col)for(let k=0;k<3;k++)D[i+k]=(D[i+k]+col[k]*1.5)/2.5;}
- c.getContext('2d').putImageData(o,0,0);return c;
-}
-function idTex(d){ // cada píxel guarda su propia posición en el color, para saber qué se tocó
- const c=document.createElement('canvas');c.width=c.height=64;const o=new ImageData(64,64),D=o.data;
- for(let n=0;n<4096;n++){const i=n*4;D[i]=(n%64)*4+2;D[i+1]=(n>>6)*4+2;D[i+2]=200;D[i+3]=d.data[i+3]?255:0;}
- c.getContext('2d').putImageData(o,0,0);return c;
-}
-function init3(){
- if(v3)return;
- try{v3=new skinview3d.SkinViewer({canvas:$('pick3'),width:560,height:560});
-  if(v3.globalLight)v3.globalLight.intensity=1; // luz plana: colores exactos
-  if(v3.cameraLight)v3.cameraLight.intensity=0;
- }catch(e){v3=null;}
-}
-function setOl(){
- if(!v3)return;const on=$('showOl').checked,sk=v3.playerObject.skin;
- for(const p of['head','body','rightArm','leftArm','rightLeg','leftLeg'])if(sk[p]&&sk[p].outerLayer)sk[p].outerLayer.visible=on;
-}
-function draw3(){if(v3&&vw==='3d'&&S[cur]){v3.loadSkin(markTex(S[cur]),mdl(S[cur]));setOl();}}
-function pick3(e){
- const d=S[cur];if(!v3||!d)return null;
- v3.loadSkin(idTex(d),mdl(d));setOl();v3.render();
- const gl=v3.renderer.getContext(),r=$('pick3').getBoundingClientRect(),px=new Uint8Array(4);
- const bx=Math.floor((e.clientX-r.left)/r.width*gl.drawingBufferWidth),by=gl.drawingBufferHeight-1-Math.floor((e.clientY-r.top)/r.height*gl.drawingBufferHeight);
- gl.readPixels(bx,by,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
- draw3();v3.render();
- if(px[3]<200||Math.abs(px[2]-200)>12)return null;
- return[Math.round((px[0]-2)/4),Math.round((px[1]-2)/4)];
-}
-const p3=$('pick3');let down=null;
-p3.addEventListener('pointerdown',e=>{
- down=[e.clientX,e.clientY];stroke=false;
- if(e.shiftKey&&PAINT.includes(mode)&&v3){painting=true;if(v3.controls)v3.controls.enableRotate=false;act(pick3(e));}
-});
-p3.addEventListener('pointermove',e=>{if(painting)act(pick3(e));});
-p3.addEventListener('pointerup',e=>{
- if(painting){painting=false;if(v3.controls)v3.controls.enableRotate=true;endStroke();}
- else if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){act(pick3(e));endStroke();}
- down=null;
-});
-document.querySelectorAll('input[name=vw]').forEach(c=>c.onchange=()=>{
- vw=c.value;const is3=vw==='3d';
- $('pick').hidden=is3;$('pick3').hidden=!is3;$('olWrap').hidden=!is3;
- if(is3){init3();if(!v3){$('hover').textContent='La vista 3D no pudo cargarse en este navegador.';return;}draw3();}
- $('hover').textContent=is3?'Arrastra para girar. Toca para aplicar la herramienta. Mantén Mayús y arrastra para pintar.':'';
-});
-$('showOl').addEventListener('change',()=>{setOl();});
-$('btnUndo').onclick=()=>{const u=UNDO[cur].pop();if(u){S[cur].data.set(u);endStroke();}$('btnUndo').disabled=!UNDO[cur].length;};
-pk.onpointerleave=()=>{if(!painting){hov=null;info(null);drawPick();}};
-function setHint(){$('hint').textContent=HINTS[mode];}
-function openEd(k){cur=k;document.querySelector(`input[name=k][value=${k}]`).checked=true;$('btnUndo').disabled=!UNDO[k].length;drawPick();draw3();location.hash='editor';}
-$('edBase').onclick=()=>openEd('base');
-$('edCloth').onclick=()=>openEd('cloth');
-$('edClose').onclick=()=>{location.hash='fusionador';};
-$('btnClearAcc').onclick=()=>{M[cur].fill(0);refresh();};
-setHint();
 function selPx(){
- const d=S[cur],m=M[cur],px=[];if(!d)return null;
- for(let n=0;n<4096;n++){const i=n*4;if(!m[n]||!INV[n]||d.data[i+3]===0)continue;
-  px.push([INV[n].b,INV[n].u,INV[n].v,d.data[i],d.data[i+1],d.data[i+2],d.data[i+3]]);}
- if(!px.length){$('hint').textContent='Primero pinta el accesorio con el pincel de accesorios.';return null;}
+ const px=[],L=C.L;
+ for(let n=0;n<4096;n++){const i=n*4;if(!L[i+3]||!INV[n])continue;px.push([INV[n].b,INV[n].u,INV[n].v,L[i],L[i+1],L[i+2],L[i+3]]);}
+ if(!px.length){$('cHint').textContent='Primero selecciona o pinta los píxeles del accesorio.';return null;}
  return px;
 }
 const accName=()=>$('accName').value.trim().slice(0,40)||'Accesorio '+(allAcc().length+1);
-function afterSave(t){$('accName').value='';M[cur].fill(0);saveLib();renderLib();refresh();$('hint').textContent=t;}
+function afterSave(t){$('accName').value='';C.L.fill(0);C.H=Hist();saveLib();renderLib();update();openCreator(false);$('libMsg').textContent=t;}
 $('btnSaveAcc').onclick=()=>{
  const px=selPx();if(!px)return;const a={id:'l'+Date.now(),name:accName(),px};
- LIB.push(a);st(a.id).on=true;afterSave('Guardado en este navegador y activado. Lo encuentras en Accesorios.');
+ LIB.push(a);st(a.id).on=true;afterSave('«'+a.name+'» se guardó en este navegador y está activado.');
 };
 $('btnPubAcc').onclick=async()=>{
  if(!sb||!CAN)return;
  const px=selPx();if(!px)return;
- const b=$('btnPubAcc');b.disabled=true;$('hint').textContent='Publicando…';
+ const b=$('btnPubAcc');b.disabled=true;$('cHint').textContent='Publicando…';
  const r=await sb.from('accessories').insert({name:accName(),px}).select('id,name,px').single();
  b.disabled=false;
- if(r.error){$('hint').textContent='No se pudo publicar. '+errText(r,'publicar');return;}
- SHARED.push(r.data);st(r.data.id).on=true;afterSave('Publicado para todos y activado.');
+ if(r.error){$('cHint').textContent='No se pudo publicar. '+errText(r,'publicar');return;}
+ SHARED.push(r.data);st(r.data.id).on=true;afterSave('«'+r.data.name+'» se publicó para todos y está activado.');
 };
 $('lib').addEventListener('click',async e=>{
  const t=e.target.closest('[data-a]');if(!t)return;const id=t.dataset.id,k=t.dataset.a,s=st(id);
@@ -583,57 +828,64 @@ $('lib').addEventListener('click',async e=>{
 renderLib();
 
 // ---------- Secciones ----------
-const SECS={fusionador:['Fusionador','Prueba ropa nueva en tu skin'],editor:['Editor','Marca piel, cabello y accesorios'],accesorios:['Accesorios','Accesorios para cualquier skin']};
+const SECS={fusionador:['Fusionador','Prueba ropa nueva en tu skin'],editor:['Editor','Pinta y retoca tus skins'],accesorios:['Accesorios','Accesorios para cualquier skin']};
 function route(){
- let r=location.hash.slice(1);if(!SECS[r])r='fusionador';
+ let r=location.hash.slice(1);if(!SECS[r])r='fusionador';SEC=r;
  for(const k in SECS){$('sec-'+k).hidden=k!==r;$('nav-'+k).classList.toggle('on',k===r);}
  $('crumb').textContent=SECS[r][0];$('title').textContent=SECS[r][1];
  if(r==='accesorios')$('slotA').appendChild($('stageBox'));
  if(r==='fusionador')$('slotF').appendChild($('stageBox'));
- if(r==='editor'){drawPick();draw3();}
+ if(viewer){if(viewer.renderPaused&&r!=='editor'&&viewer.clock)viewer.clock.getDelta();viewer.renderPaused=r==='editor';}
+ bF.show(r==='fusionador');bE.show(r==='editor');bC.show(r==='accesorios'&&C.open);
+ if(r==='editor')eBtns();
 }
-addEventListener('hashchange',route);route();
-document.querySelectorAll('.chips').forEach(el=>el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;P[cur][b.dataset.m].splice(+b.dataset.j,1);refresh();});
-$('btnAuto').onclick=()=>{if(S[cur]){autoPal(cur);refresh();}};
-function refresh(){drawPick();draw3();update();}
+addEventListener('hashchange',route);
+
+// Atajos: Ctrl+Z / Ctrl+Y y teclas de herramienta en el Editor y en Crear accesorio
+addEventListener('keydown',e=>{
+ if(e.target.closest('textarea,select,input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=color])'))return;
+ const ed=SEC==='editor',cr=SEC==='accesorios'&&C.open;if(!ed&&!cr)return;
+ const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&(k==='z'||k==='y')){e.preventDefault();const back=k==='z'&&!e.shiftKey;ed?eUndo(back):cUndo(back);return;}
+ if(mod||e.altKey)return;
+ const T=ed?{b:'pen',e:'erase',i:'pick',g:'fill'}:{s:'sel',b:'paint',e:'erase',i:'pick'},X=ed?E:C;
+ if(T[k]){e.preventDefault();X.setTool(T[k]);}
+ else if(k==='1'||k==='2'||k==='3'){e.preventDefault();X.setSize(+k);}
+});
 
 function merge(){
- const o=new ImageData(new Uint8ClampedArray(S.base.data),64,64),D=o.data,C=S.cloth.data,B=S.base.data;
+ const o=new ImageData(new Uint8ClampedArray(S.base.data),64,64),D=o.data,Cl=S.cloth.data,B=S.base.data;
  const th=tol(),pb=P.base,pc=P.cloth,hair=document.querySelector('input[name=hair]:checked').value;
  const same=i=>D[i]===B[i]&&D[i+1]===B[i+1]&&D[i+2]===B[i+2]&&D[i+3]===B[i+3];
  for(const p in R){
   if(!$('p_'+p).checked)continue;
   each(R[p].b,i=>{
-   if(C[i+3]===0)return;
-   if(p!=='head'&&near(C,i,pc.skin,th))return; // es piel: se queda la tuya
-   cp(D,C,i);
+   if(Cl[i+3]===0)return;
+   if(p!=='head'&&near(Cl,i,pc.skin,th))return; // es piel: se queda la tuya
+   cp(D,Cl,i);
   });
-  each(R[p].o,i=>cp(D,C,i)); // la capa exterior nueva reemplaza la tuya por completo
+  each(R[p].o,i=>cp(D,Cl,i)); // la capa exterior nueva reemplaza la tuya por completo
  }
- for(const p in R){ // tus accesorios: solo si marcaste la casilla
+ for(const p in R){ // tu segunda capa: solo si marcaste la casilla
   if(!$('k_'+p).checked||!$('p_'+p).checked)continue;
   each(R[p].o,i=>{if(B[i+3]>0&&!near(B,i,pb.hair,th))cp(D,B,i);});
  }
  if(hair==='mine'){
   // primero se quita el cabello que trae la skin nueva (lo que no vino de tu skin)
-  each(HAIR_O,i=>{if(!same(i)&&near(C,i,pc.hair,th))D[i+3]=0;});
-  each(HAIR_B,i=>{if(!same(i)&&near(C,i,pc.hair,th))cp(D,B,i);});
+  each(HAIR_O,i=>{if(!same(i)&&near(Cl,i,pc.hair,th))D[i+3]=0;});
+  each(HAIR_B,i=>{if(!same(i)&&near(Cl,i,pc.hair,th))cp(D,B,i);});
   each(HAIR_B,i=>{if(near(B,i,pb.hair,th))cp(D,B,i);});
   each(HAIR_O,i=>{if(near(B,i,pb.hair,th))cp(D,B,i);});
  }else{
   const sk=pb.skin[0];
   each(HAIR_B,i=>{
-   if(near(C,i,pc.hair,th))cp(D,C,i);
+   if(near(Cl,i,pc.hair,th))cp(D,Cl,i);
    else if(sk&&near(B,i,pb.hair,th)&&same(i)){D[i]=sk[0];D[i+1]=sk[1];D[i+2]=sk[2];D[i+3]=255;}
   });
   each(HAIR_O,i=>{
-   if(near(C,i,pc.hair,th))cp(D,C,i);
+   if(near(Cl,i,pc.hair,th))cp(D,Cl,i);
    else if(same(i)&&near(B,i,pb.hair,th))D[i+3]=0; // quitar tu cabello
   });
- }
- for(let n=0;n<4096;n++){const i=n*4; // accesorios pintados a mano, siempre encima
-  if(M.base[n]&&B[i+3]>0)cp(D,B,i);
-  if(M.cloth[n]&&C[i+3]>0)cp(D,C,i);
  }
  return o;
 }
@@ -647,9 +899,13 @@ function update(){
  msg(S.cloth?'Listo. Gira el modelo para revisar.':'Ahora sube la skin con la ropa.');
  if(viewer)viewer.loadSkin($('cOut').toDataURL(),{model:'auto-detect'});
 }
+function thumbs(){if(S.base)draw('cBase',S.base);if(S.cloth)draw('cCloth',S.cloth);}
 function setSkin(k,d){
- S[k]=d;M[k]=new Uint8Array(4096);UNDO[k]=[];draw(k==='base'?'cBase':'cCloth',d);autoPal(k);
- cur=k;document.querySelector(`input[name=k][value=${k}]`).checked=true;refresh();
+ S[k]=d;E.H[k]=Hist();draw(k==='base'?'cBase':'cCloth',d);autoPal(k);
+ F.k=k;$$('input[name=fk]').forEach(r=>r.checked=r.value===k);
+ if(!S[E.k]){E.k=k;$$('input[name=ek]').forEach(r=>r.checked=r.value===k);}
+ if(C.k==='dummy'&&!C.L.some(v=>v))C.k=S.base?'base':k;
+ cSync();fRefresh();bE.refresh();bE.hint();bF.hint();bC.refresh();eBtns();update();
 }
 
 function setupDrop(id,cb){
@@ -665,26 +921,24 @@ setupDrop('dropBase',d=>setSkin('base',d));
 setupDrop('dropCloth',d=>setSkin('cloth',d));
 
 $('btnNaked').onclick=()=>{
- const t=P.base.skin[0];if(!t)return msg('Elige al menos un color de piel en tu skin.');
+ const t=P.base.skin[0];if(!t)return msg('Elige al menos un color de piel de tu skin en «Piel y cabello».');
+ hSnap(E.H.base,S.base.data);
  const d=S.base.data,th=tol();
  for(const p of['torso','arms','legs']){
-  each(R[p].b,i=>{if(d[i+3]>0&&!near(d,i,P.base.hair,th)&&!M.base[i>>2]){d[i]=t[0];d[i+1]=t[1];d[i+2]=t[2];}}); // el cabello pintado en la capa base también se queda
-  each(R[p].o,i=>{if(!near(d,i,P.base.hair,th)&&!M.base[i>>2])d[i+3]=0;}); // el cabello largo se queda
+  each(R[p].b,i=>{if(d[i+3]>0&&!near(d,i,P.base.hair,th)){d[i]=t[0];d[i+1]=t[1];d[i+2]=t[2];}}); // el cabello pintado en la capa base se queda
+  each(R[p].o,i=>{if(!near(d,i,P.base.hair,th))d[i+3]=0;}); // el cabello largo se queda
  }
- draw('cBase',S.base);refresh();msg('Plantilla creada. Puedes guardarla como preset.');
+ eDone();msg('Plantilla creada. Puedes guardarla como preset o deshacerlo en el Editor.');
 };
 $('btnSave').onclick=()=>{
- const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').putImageData(S.base,0,0);
- try{localStorage.setItem('miSkin',c.toDataURL());localStorage.setItem('miPal',JSON.stringify(P.base));localStorage.setItem('miMask',JSON.stringify([...M.base]));msg('Preset guardado en este navegador.');}
+ try{localStorage.setItem('miSkin',canvasOf(S.base).toDataURL());localStorage.setItem('miPal',JSON.stringify(P.base));localStorage.removeItem('miMask');msg('Preset guardado en este navegador.');}
  catch(e){msg('Este navegador no permite guardar el preset.');}
 };
 $('btnDl').onclick=()=>{const a=document.createElement('a');a.href=$('cOut').toDataURL();a.download='skin_fusionada.png';a.click();};
-$('tol').oninput=()=>{$('tolV').textContent=$('tol').value;refresh();};
-document.querySelectorAll('input[type=checkbox],input[name=hair]').forEach(c=>c.onchange=update);
-document.querySelectorAll('input[name=k]').forEach(c=>c.onchange=()=>{cur=c.value;$('btnUndo').disabled=!UNDO[cur].length;drawPick();draw3();});
-document.querySelectorAll('input[name=mode]').forEach(c=>c.onchange=()=>{mode=c.value;setHint();});
+$$('#combine input').forEach(c=>c.onchange=update);
 
-try{const s=localStorage.getItem('miSkin');if(s)loadSrc(s,d=>{setSkin('base',d);const p=localStorage.getItem('miPal');if(p)P.base=JSON.parse(p);const mk=localStorage.getItem('miMask');if(mk)M.base=Uint8Array.from(JSON.parse(mk));refresh();msg('Cargué tu preset guardado.');});}catch(e){}
+route();renderChips();cSync();
+try{const s=localStorage.getItem('miSkin');if(s)loadSrc(s,d=>{setSkin('base',d);const p=localStorage.getItem('miPal');if(p)P.base=JSON.parse(p);fRefresh();update();msg('Cargué tu preset guardado.');});}catch(e){}
 
 renderAuth();loadShared();initAuth();
 </script>
