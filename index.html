@@ -946,7 +946,9 @@ $('btnPubAcc').onclick=async()=>{
  if(note){st(r.data.id).view=vw;saveLib();renderLib();}
 };
 $('lib').addEventListener('click',async e=>{
- const t=e.target.closest('[data-a]');if(!t)return;const id=t.dataset.id,k=t.dataset.a,s=st(id);
+ const t=e.target.closest('[data-a]');if(!t||e.target.closest('select'))return; // un clic en un menú no debe redibujar la lista
+ const id=t.dataset.id,k=t.dataset.a,s=st(id);
+ if(!['sel','on','cv','mv','rs','del'].includes(k))return;
  if(k==='sel'){SEL=SEL===id?null:id;renderLib();return;}
  if(k==='on')s.on=t.checked;
  else if(k==='cv')s.cover=t.checked;
