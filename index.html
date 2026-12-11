@@ -221,6 +221,7 @@ button.card.sel{background:var(--tint)}
 <div class="crow"><input type="color" id="eCol" aria-label="Color del pincel"><code id="eHex"></code></div>
 <div class="rec" id="eRec"></div>
 </fieldset>
+<fieldset><legend>Opacidad: <span id="eOpV">100%</span></legend><input type="range" id="eOp" min="1" max="100" value="100" aria-label="Opacidad del pincel"></fieldset>
 <fieldset><legend>Tamaño del pincel</legend><div class="seg s3">
 <label><input type="radio" name="esz" value="1" checked><span>1</span></label><label><input type="radio" name="esz" value="2"><span>2</span></label><label><input type="radio" name="esz" value="3"><span>3</span></label>
 </div></fieldset>
@@ -260,7 +261,7 @@ button.card.sel{background:var(--tint)}
 </div></div>
 
 <div class="panel wide" id="creator" hidden>
-<div class="phead"><h2>Crear accesorio</h2><button id="crClose">Volver a la biblioteca</button></div>
+<div class="phead"><h2 id="crTitle">Crear accesorio</h2><button id="crClose">Volver a la biblioteca</button></div>
 <div class="edbody">
 <div id="benchC"></div>
 <div>
@@ -277,6 +278,7 @@ button.card.sel{background:var(--tint)}
 <div class="crow"><input type="color" id="cCol" aria-label="Color del pincel"><code id="cHex"></code></div>
 <div class="rec" id="cRec"></div>
 </fieldset>
+<fieldset><legend>Opacidad: <span id="cOpV">100%</span></legend><input type="range" id="cOp" min="1" max="100" value="100" aria-label="Opacidad del pincel"></fieldset>
 <fieldset><legend>Tamaño del pincel</legend><div class="seg s3">
 <label><input type="radio" name="csz" value="1" checked><span>1</span></label><label><input type="radio" name="csz" value="2"><span>2</span></label><label><input type="radio" name="csz" value="3"><span>3</span></label>
 </div></fieldset>
@@ -289,7 +291,7 @@ button.card.sel{background:var(--tint)}
 <small class="mt" id="cHint"></small>
 <label class="mt" for="accName">Nombre</label>
 <div class="btns"><input id="accName" class="txt" placeholder="p. ej. Lentes" maxlength="40"><button class="main" id="btnSaveAcc">Guardar</button></div>
-<div class="btns mt"><button class="main" id="btnPubAcc" hidden>Publicar para todos</button></div>
+<div class="btns mt"><button id="btnSaveNew" hidden>Guardar como nuevo</button><button class="main" id="btnPubAcc" hidden>Publicar para todos</button></div>
 </div>
 </div>
 </div>
@@ -381,13 +383,21 @@ function brushCells(n,size){
  return[...out];
 }
 // Relleno: píxeles conectados del mismo color dentro de la misma parte del cuerpo
-function flood(D,n,col){
- const t=D.slice(n*4,n*4+4),b=INV[n]?INV[n].b:-1,seen=new Uint8Array(4096),stk=[n];
- if(t[0]===col[0]&&t[1]===col[1]&&t[2]===col[2]&&t[3]===255)return;
+// Mezcla normal (source-over) de un color con opacidad a (0..1) sobre el píxel i
+function blendPx(D,i,col,a){
+ if(a>=1){D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=255;return;}
+ const da=D[i+3]/255,oa=a+da*(1-a);if(oa<=0)return;
+ for(let k=0;k<3;k++)D[i+k]=Math.round((col[k]*a+D[i+k]*da*(1-a))/oa);
+ D[i+3]=Math.round(oa*255);
+}
+// Relleno: píxeles conectados del mismo color dentro de la misma parte del cuerpo
+function flood(D,n,col,a=1){
+ const t=D.slice(n*4,n*4+4),b=INV[n]?INV[n].b:-1,seen=new Uint8Array(4096),stk=[n],reg=[];
+ if(a>=1&&t[0]===col[0]&&t[1]===col[1]&&t[2]===col[2]&&t[3]===255)return;
  const same=m=>{const i=m*4;return D[i]===t[0]&&D[i+1]===t[1]&&D[i+2]===t[2]&&D[i+3]===t[3]&&(INV[m]?INV[m].b:-1)===b;};
- while(stk.length){const m=stk.pop();if(seen[m]||!same(m))continue;seen[m]=1;
-  const i=m*4;D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=255;
+ while(stk.length){const m=stk.pop();if(seen[m]||!same(m))continue;seen[m]=1;reg.push(m);
   const x=m%64;if(x>0)stk.push(m-1);if(x<63)stk.push(m+1);if(m>=64)stk.push(m-64);if(m<4032)stk.push(m+64);}
+ for(const m of reg)blendPx(D,m*4,col,a);
 }
 // Historial para Ctrl+Z / Ctrl+Y
 const Hist=()=>({u:[],r:[]});
@@ -604,19 +614,20 @@ function wireTools(pfx,st,hints,hintEl,bench){
  $$(`input[name=${pfx}sz]`).forEach(r=>r.onchange=()=>st.setSize(+r.value));
  st.setTool=t=>{st.tool=t;$$(`input[name=${pfx}tool]`).forEach(r=>r.checked=r.value===t);$(hintEl).textContent=hints[t];bench().refresh();};
  $$(`input[name=${pfx}tool]`).forEach(r=>r.onchange=()=>st.setTool(r.value));
+ st.op=100;$(pfx+'Op').oninput=e=>{st.op=+e.target.value;$(pfx+'OpV').textContent=st.op+'%';};
  st.setCol(st.col);$(hintEl).textContent=hints[st.tool];
 }
 
 // ---------- Editor de skins ----------
-const E={k:'base',tool:'pen',col:[214,58,58],size:1,H:{base:Hist(),cloth:Hist()}};
-const E_HINT={pen:'Pinta con el color elegido. Alt + clic toma el color sin cambiar de herramienta.',
- erase:'Vuelve transparentes los píxeles. En la segunda capa deja ver la capa base.',
+const E={k:'base',tool:'pen',col:[214,58,58],size:1,hit:new Set(),H:{base:Hist(),cloth:Hist()}};
+const E_HINT={pen:'Pinta con el color elegido; con menos opacidad se mezcla con lo que ya hay. Alt + clic toma el color sin cambiar de herramienta.',
+ erase:'Borra los píxeles; con menos opacidad solo los atenúa. En la segunda capa deja ver la capa base.',
  pick:'Toca un píxel para copiar su color.',
  fill:'Rellena con el color los píxeles iguales y conectados de la misma parte del cuerpo.'};
 function ePaint(h){
- const D=S[E.k].data;
- for(const n of brushCells(h.n,E.size)){const i=n*4;
-  if(E.tool==='erase'){D[i]=D[i+1]=D[i+2]=D[i+3]=0;}else{D[i]=E.col[0];D[i+1]=E.col[1];D[i+2]=E.col[2];D[i+3]=255;}}
+ const D=S[E.k].data,a=E.op/100;
+ for(const n of brushCells(h.n,E.size)){if(E.hit.has(n))continue;E.hit.add(n);const i=n*4; // cada píxel se toca una vez por trazo
+  if(E.tool==='erase'){D[i+3]=Math.round(D[i+3]*(1-a));if(!D[i+3])D[i]=D[i+1]=D[i+2]=0;}else blendPx(D,i,E.col,a);}
 }
 function eBtns(){const h=E.H[E.k];$('eUndo').disabled=!S[E.k]||!h.u.length;$('eRedo').disabled=!S[E.k]||!h.r.length;$('eDl').disabled=!S[E.k];}
 function eDone(){thumbs();update();bE.refresh();bF.refresh();bC.refresh();eBtns();}
@@ -627,8 +638,8 @@ const bE=makeBench($('benchE'),{id:'e',def:'3d',layers:true,
  down(h,e){const d=S[E.k];if(!d)return false;
   if(E.tool==='pick'||e.altKey){const i=h.n*4;if(d.data[i+3])E.setCol([d.data[i],d.data[i+1],d.data[i+2]]);else $('eHint').textContent='Ese píxel es transparente.';return false;}
   hSnap(E.H[E.k],d.data);
-  if(E.tool==='fill'){flood(d.data,h.n,E.col);E.addRec();eDone();return false;}
-  ePaint(h);bE.refresh();return true;},
+  if(E.tool==='fill'){flood(d.data,h.n,E.col,E.op/100);E.addRec();eDone();return false;}
+  E.hit=new Set();ePaint(h);bE.refresh();return true;},
  move:h=>ePaint(h),
  up(){if(E.tool==='pen')E.addRec();eDone();},
  idle:is3=>!S[E.k]?'Esta skin está vacía: toca «Abrir PNG» o súbela en el Fusionador.':is3?'Toca la skin para pintar. Arrastra fuera de ella para girarla.':''
@@ -644,26 +655,26 @@ $('edCloth').onclick=()=>openEd('cloth');
 $('edClose').onclick=()=>{location.hash='fusionador';};
 
 // ---------- Accesorios › Crear ----------
-const C={k:'dummy',tool:'sel',col:[59,180,255],size:1,L:new Uint8ClampedArray(16384),H:Hist(),open:false,view:{a:'auto',h:'auto'}};
+const C={k:'dummy',tool:'sel',col:[59,180,255],size:1,hit:new Set(),edit:null,L:new Uint8ClampedArray(16384),H:Hist(),open:false,view:{a:'auto',h:'auto'}};
 const C_HINT={sel:'Toca o arrastra sobre la skin para copiar esos píxeles al accesorio.',
- paint:'Pinta el accesorio directamente con el color elegido.',
- erase:'Quita píxeles del accesorio. La skin no cambia.',
+ paint:'Pinta el accesorio con el color elegido; con menos opacidad queda semitransparente.',
+ erase:'Quita píxeles del accesorio (con menos opacidad solo los atenúa). La skin no cambia.',
  pick:'Toca un píxel para copiar su color.'};
 const cSrc=()=>C.k!=='dummy'&&S[C.k]?S[C.k]:DUMMY;
 function cTex(){
  const s=cSrc().data,o=new ImageData(64,64),D=o.data,L=C.L,dim=$('cDim').checked&&L.some((v,i)=>i%4===3&&v);
  for(let i=0;i<16384;i+=4){
-  if(L[i+3]){for(let k=0;k<4;k++)D[i+k]=L[i+k];continue;}
-  for(let k=0;k<3;k++)D[i+k]=dim?s[i+k]*.35+60:s[i+k];D[i+3]=s[i+3];
+  for(let k=0;k<3;k++)D[i+k]=dim&&!L[i+3]?s[i+k]*.35+60:s[i+k];D[i+3]=s[i+3];
+  if(L[i+3])blendPx(D,i,[L[i],L[i+1],L[i+2]],L[i+3]/255);
  }
  return o;
 }
 function cApply(h){
- const s=cSrc().data,L=C.L;
- for(const n of brushCells(h.n,C.size)){const i=n*4;
+ const s=cSrc().data,L=C.L,a=C.op/100;
+ for(const n of brushCells(h.n,C.size)){if(C.hit.has(n))continue;C.hit.add(n);const i=n*4;
   if(C.tool==='sel'){if(s[i+3])for(let k=0;k<4;k++)L[i+k]=s[i+k];}
-  else if(C.tool==='paint'){L[i]=C.col[0];L[i+1]=C.col[1];L[i+2]=C.col[2];L[i+3]=255;}
-  else L[i]=L[i+1]=L[i+2]=L[i+3]=0;}
+  else if(C.tool==='paint')blendPx(L,i,C.col,a);
+  else{L[i+3]=Math.round(L[i+3]*(1-a));if(!L[i+3])L[i]=L[i+1]=L[i+2]=0;}}
 }
 function cBtns(){$('cUndo').disabled=!C.H.u.length;$('cRedo').disabled=!C.H.r.length;}
 function cUndo(back){if(hStep(C.H,C.L,back)){bC.refresh();cBtns();}}
@@ -674,7 +685,7 @@ const bC=makeBench($('benchC'),{id:'c',def:'3d',layers:true,
  down(h,e){
   if(C.tool==='pick'||e.altKey){const t=cTex().data,i=h.n*4,src=C.L[i+3]?C.L:cSrc().data;
    if(t[i+3])C.setCol([src[i],src[i+1],src[i+2]]);return false;}
-  hSnap(C.H,C.L);cApply(h);bC.refresh();return true;},
+  hSnap(C.H,C.L);C.hit=new Set();cApply(h);bC.refresh();return true;},
  move:h=>cApply(h),
  up(){if(C.tool==='paint')C.addRec();cBtns();},
  idle:is3=>is3?'Toca la skin para seleccionar o pintar. Arrastra fuera de ella para girarla.':''
@@ -703,7 +714,29 @@ function openCreator(on){
  bC.show(on&&SEC==='accesorios');
 }
 $('btnCreate').onclick=()=>openCreator(true);
-$('crClose').onclick=()=>openCreator(false);
+function cReset(){C.edit=null;C.L.fill(0);C.H=Hist();$('accName').value='';C.view={a:'auto',h:'auto'};cViewUI();cMode();cBtns();}
+// Textos y botones según se cree uno nuevo o se edite uno existente (propio o compartido)
+function cMode(){
+ const e=C.edit;
+ $('crTitle').textContent=e?'Editar accesorio':'Crear accesorio';
+ $('btnSaveAcc').textContent=!e?'Guardar':e.shared?'Guardar copia local':'Guardar cambios';
+ $('btnSaveNew').hidden=!(e&&!e.shared);
+ $('btnPubAcc').hidden=!CAN;
+ $('btnPubAcc').textContent=e&&e.shared?'Actualizar para todos':'Publicar para todos';
+}
+// Abre un accesorio existente en el creador, con su posición actual ya aplicada a los píxeles
+function editAcc(id){
+ const a=allAcc().find(x=>String(x.id)===id);if(!a)return;
+ if(C.L.some((v,i)=>i%4===3&&v)&&!confirm('Tienes un accesorio sin guardar en el creador. ¿Reemplazarlo?'))return;
+ const s=st(a.id);C.L.fill(0);
+ for(const[b,u,v,r,g,bl,al]of a.px){const p=fwd(b,u+s.du,v+s.dv);if(!p)continue;const i=(p[1]*64+p[0])*4;C.L[i]=r;C.L[i+1]=g;C.L[i+2]=bl;C.L[i+3]=al;}
+ C.H=Hist();C.edit={id:String(a.id),shared:!!a.shared,name:a.name};C.view={...viewOf(a)};cViewUI();
+ $('accName').value=a.name;cMode();cBtns();openCreator(true);C.setTool('paint');cView();
+}
+$('crClose').onclick=()=>{
+ if(C.edit){if(C.H.u.length&&!confirm('¿Descartar los cambios de este accesorio?'))return;cReset();}
+ openCreator(false);
+};
 
 // ---------- Catálogo compartido (Supabase) ----------
 // Pega aquí la URL del proyecto y la anon key (o publishable key). Son públicas por diseño:
@@ -734,8 +767,9 @@ const st=id=>ST[id]||(ST[id]={on:false,du:0,dv:0,cover:true});
 const allAcc=()=>[...SHARED.map(a=>({...a,shared:true})),...LIB];
 function applyOne(D,a,s){
  for(const[b,u,v,r,g,bl,al]of a.px){const p=fwd(b,u+s.du,v+s.dv);if(!p)continue;
-  const i=(p[1]*64+p[0])*4;D[i]=r;D[i+1]=g;D[i+2]=bl;D[i+3]=al;
-  if(s.cover&&b%2===0){const q=fwd(b+1,u+s.du,v+s.dv);if(q)D[(q[1]*64+q[0])*4+3]=0;} // abre la segunda capa encima
+  const i=(p[1]*64+p[0])*4;
+  if(al>=255){D[i]=r;D[i+1]=g;D[i+2]=bl;D[i+3]=255;}else if(al>0)blendPx(D,i,[r,g,bl],al/255); // píxel semitransparente: se mezcla
+  if(s.cover&&b%2===0&&al>=255){const q=fwd(b+1,u+s.du,v+s.dv);if(q)D[(q[1]*64+q[0])*4+3]=0;} // abre la segunda capa encima
  }
 }
 function applyAcc(o){for(const a of allAcc()){const s=st(a.id);if(s.on)applyOne(o.data,a,s);}}
@@ -840,7 +874,7 @@ function renderLib(){
  <div class="vsel"><label>Ángulo <select data-a="va" data-id="${id}">${Object.entries(ANG).map(([k,[t]])=>`<option value="${k}" ${viewOf(a).a===k?'selected':''}>${t}</option>`).join('')}</select></label>
  <label>Altura <select data-a="vh" data-id="${id}">${Object.entries(ALT).map(([k,[t]])=>`<option value="${k}" ${viewOf(a).h===k?'selected':''}>${t}</option>`).join('')}</select></label></div>
  <div class="mv">${MOVES.map(([t,x,y,n])=>`<button data-a="mv" data-id="${id}" data-x="${x}" data-y="${y}" aria-label="Mover hacia ${n}">${t}</button>`).join('')}
- <button data-a="rs" data-id="${id}">Posición original</button>${!a.shared||CAN?`<button data-a="del" data-id="${id}" aria-label="Eliminar ${esc(a.name)}">✕</button>`:''}</div></div>`;}
+ <button data-a="edit" data-id="${id}">Editar</button><button data-a="rs" data-id="${id}">Posición original</button>${!a.shared||CAN?`<button data-a="del" data-id="${id}" aria-label="Eliminar ${esc(a.name)}">✕</button>`:''}</div></div>`;}
  $('lib').innerHTML=`<div class="wgrid">${grid}</div>${det}`;
 }
 async function loadShared(){
@@ -855,7 +889,7 @@ async function loadShared(){
 async function checkAllowed(){
  let ok=false;
  if(sb&&USER){const r=await sb.rpc('is_allowed');if(r.error)authMsg(errText(r,'comprobar tus permisos'));else ok=r.data===true;}
- CAN=ok;$('btnPubAcc').hidden=!CAN;renderLib();renderAuth();
+ CAN=ok;cMode();renderLib();renderAuth();
 }
 function renderAuth(){
  if(!sb){$('auth').hidden=true;return;}
@@ -923,33 +957,51 @@ function selPx(){
  if(!px.length){$('cHint').textContent='Primero selecciona o pinta los píxeles del accesorio.';return null;}
  return px;
 }
-const accName=()=>$('accName').value.trim().slice(0,40)||'Accesorio '+(allAcc().length+1);
+const accName=()=>$('accName').value.trim().slice(0,40)||(C.edit&&C.edit.name)||'Accesorio '+(allAcc().length+1);
 const cSaveView=()=>C.view.a==='auto'&&C.view.h==='auto'?null:{a:C.view.a,h:C.view.h};
-function afterSave(t,id){if(id)SEL=String(id);C.view={a:'auto',h:'auto'};cViewUI();$('accName').value='';C.L.fill(0);C.H=Hist();saveLib();renderLib();update();openCreator(false);$('libMsg').textContent=t;}
-$('btnSaveAcc').onclick=()=>{
- const px=selPx();if(!px)return;const a={id:'l'+Date.now(),name:accName(),px};const vw=cSaveView();if(vw)a.view=vw;
+function afterSave(t,id){if(id)SEL=String(id);cReset();saveLib();renderLib();update();openCreator(false);$('libMsg').textContent=t;}
+function saveNewLocal(){
+ const px=selPx();if(!px)return;
+ let name=accName();if(C.edit&&C.edit.shared&&name===C.edit.name)name+=' (copia)';
+ const a={id:'l'+Date.now(),name,px},vw=cSaveView();if(vw)a.view=vw;
  LIB.push(a);st(a.id).on=true;afterSave('«'+a.name+'» se guardó en este navegador y está activado.',a.id);
-};
+}
+function updateLocal(){
+ const px=selPx();if(!px)return;
+ const a=LIB.find(x=>x.id===C.edit.id);if(!a)return saveNewLocal();
+ const vw=cSaveView();a.name=accName();a.px=px;if(vw)a.view=vw;else delete a.view;
+ const s=st(a.id);s.du=0;s.dv=0;s.view=null;delete THUMB[a.id]; // la posición ya quedó dentro de los píxeles
+ afterSave('«'+a.name+'» se actualizó.',a.id);
+}
+$('btnSaveAcc').onclick=()=>C.edit&&!C.edit.shared?updateLocal():saveNewLocal();
+$('btnSaveNew').onclick=saveNewLocal;
+// Publica un accesorio nuevo o actualiza uno compartido. La columna "view" es opcional en la tabla.
+async function dbSave(name,px,vw,id){
+ const q=(body,cols)=>id?sb.from('accessories').update(body).eq('id',id).select(cols):sb.from('accessories').insert(body).select(cols);
+ const useView=id?true:!!vw;let noCol=false;
+ let r=await q(useView?{name,px,view:vw||null}:{name,px},useView?'id,name,px,view':'id,name,px');
+ if(r.error&&useView&&/view|column|schema/i.test(String(r.error.message||''))){noCol=true;r=await q({name,px},'id,name,px');}
+ return{r,row:!r.error&&Array.isArray(r.data)?r.data[0]:null,noCol:noCol&&!!vw};
+}
 $('btnPubAcc').onclick=async()=>{
  if(!sb||!CAN)return;
  const px=selPx();if(!px)return;
- const b=$('btnPubAcc');b.disabled=true;$('cHint').textContent='Publicando…';
- const vw=cSaveView();let note='';
- let r=await sb.from('accessories').insert(vw?{name:accName(),px,view:vw}:{name:accName(),px}).select(vw?'id,name,px,view':'id,name,px').single();
- if(r.error&&vw&&/view|column|schema/i.test(String(r.error.message||''))){ // la tabla aún no tiene la columna
-  r=await sb.from('accessories').insert({name:accName(),px}).select('id,name,px').single();
-  if(!r.error)note=' La vista elegida no se compartió: falta la columna «view» en Supabase.';
- }
+ const upd=C.edit&&C.edit.shared?C.edit.id:null,b=$('btnPubAcc'),vw=cSaveView();
+ b.disabled=true;$('cHint').textContent=upd?'Actualizando…':'Publicando…';
+ const{r,row,noCol}=await dbSave(accName(),px,vw,upd);
  b.disabled=false;
- if(r.error){$('cHint').textContent='No se pudo publicar. '+errText(r,'publicar');return;}
- SHARED.push(r.data);st(r.data.id).on=true;if(vw&&!note)st(r.data.id).view=null;afterSave('«'+r.data.name+'» se publicó para todos y está activado.'+note,r.data.id);
- if(note){st(r.data.id).view=vw;saveLib();renderLib();}
+ if(r.error){$('cHint').textContent='No se pudo '+(upd?'actualizar':'publicar')+'. '+errText(r,upd?'editar accesorios':'publicar');return;}
+ if(!row){$('cHint').textContent='No se actualizó: tu cuenta no tiene permiso para editar el catálogo (falta una política UPDATE en Supabase).';return;}
+ if(upd)SHARED=SHARED.map(x=>String(x.id)===String(upd)?row:x);else SHARED.push(row);
+ const s=st(row.id);s.on=true;s.view=noCol?vw:null;if(upd){s.du=0;s.dv=0;}delete THUMB[row.id];
+ afterSave('«'+row.name+'» '+(upd?'se actualizó para todos.':'se publicó para todos y está activado.')+(noCol?' La vista elegida no se compartió: falta la columna «view» en Supabase.':''),row.id);
 };
 $('lib').addEventListener('click',async e=>{
  const t=e.target.closest('[data-a]');if(!t||e.target.closest('select'))return; // un clic en un menú no debe redibujar la lista
  const id=t.dataset.id,k=t.dataset.a,s=st(id);
- if(!['sel','on','cv','mv','rs','del'].includes(k))return;
+ if(!['sel','on','cv','mv','rs','del','edit'].includes(k))return;
  if(k==='sel'){SEL=SEL===id?null:id;renderLib();return;}
+ if(k==='edit'){editAcc(id);return;}
  if(k==='on')s.on=t.checked;
  else if(k==='cv')s.cover=t.checked;
  else if(k==='mv'){s.du+=+t.dataset.x;s.dv+=+t.dataset.y;}
