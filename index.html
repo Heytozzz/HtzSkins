@@ -98,6 +98,10 @@ input[type=color]{width:52px;height:38px;padding:2px;border:2px solid var(--line
 .bopt label{margin:0}
 .bopt select{font:inherit;padding:5px 8px;border-radius:6px;border:2px solid var(--line);background:var(--inner);color:var(--tx)}
 .hover{text-align:center;color:var(--mut);margin:0;font-size:.9rem;min-height:1.4em}
+#viewWrap{display:flex;max-width:100%;touch-action:none;border-radius:6px}
+#viewWrap canvas{cursor:inherit}
+#viewWrap.over{cursor:grab}#viewWrap.drag{cursor:grabbing}
+#dragHint{text-align:center}
 /* Armario de accesorios */
 :root{--th:#262d44}
 @media (prefers-color-scheme:light){:root{--th:#b4bfda}}
@@ -128,8 +132,9 @@ button.card.sel{background:var(--tint)}
 <main class="view" id="sec-fusionador">
 <div class="panel" id="slotF"><div id="stageBox">
 <div class="stage">
-<canvas id="view" width="300" height="400"></canvas>
+<div id="viewWrap" tabindex="0" aria-label="Modelo 3D. En Accesorios, arrastra un accesorio para moverlo; con el teclado, las flechas lo mueven un píxel."><canvas id="view" width="300" height="400"></canvas></div>
 <button class="spin" id="spinMain" type="button"></button>
+<small id="dragHint" hidden>Arrastra un accesorio sobre el modelo para moverlo. Arrastra fuera de él para girar.</small>
 <canvas class="px" id="cOut" width="64" height="64"></canvas>
 <p id="msg">Sube tu skin para empezar.</p>
 </div>
@@ -420,7 +425,8 @@ function spin(v,btn){
  if(v.controls)v.controls.addEventListener('start',()=>set(false));
  set(true);return set;
 }
-try{viewer=new skinview3d.SkinViewer({canvas:$('view'),width:300,height:400});spin(viewer,$('spinMain'));}
+let setSpinMain=null,LASTOUT=null;
+try{viewer=new skinview3d.SkinViewer({canvas:$('view'),width:300,height:400});setSpinMain=spin(viewer,$('spinMain'));}
 catch(e){viewer=null;$('view').hidden=true;$('spinMain').hidden=true;}
 
 // ---------- Qué píxel de la skin está bajo el puntero en 3D ----------
@@ -859,7 +865,6 @@ function drainThumbs(){
 }
 matchMedia('(prefers-color-scheme:light)').addEventListener('change',()=>renderLib());
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const MOVES=[['←',-1,0,'izquierda'],['→',1,0,'derecha'],['↑',0,-1,'arriba'],['↓',0,1,'abajo']];
 function renderLib(){
  const L=allAcc();
  if(SEL&&!L.some(a=>String(a.id)===SEL))SEL=null;
@@ -875,8 +880,8 @@ function renderLib(){
  <label><input type="checkbox" data-a="cv" data-id="${id}" ${s.cover?'checked':''}> Cubrir la segunda capa</label>
  <div class="vsel"><label>Ángulo <select data-a="va" data-id="${id}">${Object.entries(ANG).map(([k,[t]])=>`<option value="${k}" ${viewOf(a).a===k?'selected':''}>${t}</option>`).join('')}</select></label>
  <label>Altura <select data-a="vh" data-id="${id}">${Object.entries(ALT).map(([k,[t]])=>`<option value="${k}" ${viewOf(a).h===k?'selected':''}>${t}</option>`).join('')}</select></label></div>
- <div class="mv">${MOVES.map(([t,x,y,n])=>`<button data-a="mv" data-id="${id}" data-x="${x}" data-y="${y}" aria-label="Mover hacia ${n}">${t}</button>`).join('')}
- <button data-a="edit" data-id="${id}">Editar</button><button data-a="rs" data-id="${id}">Posición original</button>${!a.shared||CAN?`<button data-a="del" data-id="${id}" aria-label="Eliminar ${esc(a.name)}">✕</button>`:''}</div></div>`;}
+ <small style="margin:8px 0 2px">Para moverlo, arrástralo sobre el modelo 3D.</small>
+ <div class="mv"><button data-a="edit" data-id="${id}">Editar</button><button data-a="rs" data-id="${id}">Posición original</button>${!a.shared||CAN?`<button data-a="del" data-id="${id}" aria-label="Eliminar ${esc(a.name)}">✕</button>`:''}</div></div>`;}
  $('lib').innerHTML=`<div class="wgrid">${grid}</div>${det}`;
 }
 async function loadShared(){
@@ -1006,12 +1011,11 @@ $('btnPubAcc').onclick=async()=>{
 $('lib').addEventListener('click',async e=>{
  const t=e.target.closest('[data-a]');if(!t||e.target.closest('select'))return; // un clic en un menú no debe redibujar la lista
  const id=t.dataset.id,k=t.dataset.a,s=st(id);
- if(!['sel','on','cv','mv','rs','del','edit'].includes(k))return;
+ if(!['sel','on','cv','rs','del','edit'].includes(k))return;
  if(k==='sel'){SEL=SEL===id?null:id;renderLib();return;}
  if(k==='edit'){editAcc(id);return;}
  if(k==='on')s.on=t.checked;
  else if(k==='cv')s.cover=t.checked;
- else if(k==='mv'){s.du+=+t.dataset.x;s.dv+=+t.dataset.y;}
  else if(k==='rs'){s.du=0;s.dv=0;}
  else if(k==='del'){
   if(id[0]==='l')LIB=LIB.filter(a=>a.id!==id);
@@ -1040,6 +1044,7 @@ function route(){
  let r=location.hash.slice(1);if(!SECS[r])r='fusionador';SEC=r;
  for(const k in SECS){$('sec-'+k).hidden=k!==r;$('nav-'+k).classList.toggle('on',k===r);}
  $('crumb').textContent=SECS[r][0];$('title').textContent=SECS[r][1];
+ $('dragHint').hidden=r!=='accesorios';if(r!=='accesorios')endDrag();
  if(r==='accesorios')$('slotA').appendChild($('stageBox'));
  if(r==='fusionador')$('slotF').appendChild($('stageBox'));
  if(viewer){if(viewer.renderPaused&&r!=='editor'&&viewer.clock)viewer.clock.getDelta();viewer.renderPaused=r==='editor';}
@@ -1058,6 +1063,43 @@ addEventListener('keydown',e=>{
  const T=ed?{b:'pen',e:'erase',i:'pick',g:'fill'}:{s:'sel',b:'paint',e:'erase',i:'pick'},X=ed?E:C;
  if(T[k]){e.preventDefault();X.setTool(T[k]);}
  else if(k==='1'||k==='2'||k==='3'){e.preventDefault();X.setSize(+k);}
+});
+
+// ---------- Mover un accesorio arrastrándolo sobre el modelo 3D ----------
+// Si se toca un píxel de un accesorio activo, el arrastre lo mueve (sigue el punto agarrado sobre la superficie).
+// Si se toca otra cosa, el evento sigue su camino y el modelo gira, igual que en el Editor.
+const vWrap=$('viewWrap');let DRAG=null,dragRaf=0;
+function accAt(n){ // accesorio activo que ocupa ese píxel: el seleccionado primero, si no el que va encima
+ const L=allAcc().filter(a=>st(a.id).on);
+ const has=a=>{const s=st(a.id);return a.px.some(([b,u,v])=>{const p=fwd(b,u+s.du,v+s.dv);return p&&p[1]*64+p[0]===n;});};
+ const sel=L.find(a=>String(a.id)===SEL);if(sel&&has(sel))return sel;
+ for(let i=L.length-1;i>=0;i--)if(has(L[i]))return L[i];
+ return null;
+}
+const hitMain=e=>viewer&&LASTOUT?pick3(viewer,$('view'),e.clientX,e.clientY,'auto',LASTOUT):null;
+const dragRedraw=()=>{if(!dragRaf)dragRaf=requestAnimationFrame(()=>{dragRaf=0;update();});};
+vWrap.addEventListener('pointerdown',e=>{
+ if(SEC!=='accesorios'||e.button>0)return;
+ const h=hitMain(e);if(!h)return;
+ const a=accAt(h.n),I=INV[h.n];if(!a||!I)return; // no es un accesorio: gira
+ e.stopPropagation();e.preventDefault();if(setSpinMain)setSpinMain(false);
+ const s=st(a.id),[,,W,,D]=BOX[I.b];SEL=String(a.id);
+ DRAG={id:a.id,part:I.b>>1,u:I.u,v:I.v,du:s.du,dv:s.dv,L:2*D+2*W};
+ vWrap.classList.add('drag');try{vWrap.setPointerCapture(e.pointerId);}catch(_){}
+},true);
+vWrap.addEventListener('pointermove',e=>{
+ if(!DRAG){if(SEC==='accesorios'&&!e.buttons){const h=hitMain(e);vWrap.classList.toggle('over',!!(h&&accAt(h.n)));}return;}
+ const h=hitMain(e),I=h&&INV[h.n];if(!I||(I.b>>1)!==DRAG.part)return; // fuera del cuerpo o en otra parte: se queda donde estaba
+ let du=((I.u-DRAG.u)%DRAG.L+DRAG.L)%DRAG.L;if(du>DRAG.L/2)du-=DRAG.L; // el camino más corto alrededor de la parte
+ const s=st(DRAG.id);s.du=DRAG.du+du;s.dv=DRAG.dv+(I.v-DRAG.v);dragRedraw();
+});
+function endDrag(){if(!DRAG)return;DRAG=null;vWrap.classList.remove('drag');saveLib();renderLib();update();}
+vWrap.addEventListener('pointerup',endDrag);vWrap.addEventListener('pointercancel',endDrag);
+vWrap.addEventListener('pointerleave',()=>vWrap.classList.remove('over'));
+vWrap.addEventListener('keydown',e=>{ // alternativa de teclado: una flecha mueve un píxel
+ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(!d||SEC!=='accesorios'||!SEL||!allAcc().some(a=>String(a.id)===SEL))return;
+ e.preventDefault();const s=st(SEL);s.du+=d[0];s.dv+=d[1];saveLib();renderLib();update();
 });
 
 function merge(){
@@ -1099,12 +1141,12 @@ function merge(){
 
 function update(){
  ['btnNaked','btnSave','btnDl','edBase'].forEach(b=>$(b).disabled=!S.base);$('edCloth').disabled=!S.cloth;
- if(!S.base)return;
+ if(!S.base){LASTOUT=null;return;}
  const out=S.cloth?merge():new ImageData(new Uint8ClampedArray(S.base.data),64,64);
  applyAcc(out);
- draw('cOut',out);
+ draw('cOut',out);LASTOUT=out;
  msg(S.cloth?'Listo. Gira el modelo para revisar.':'Ahora sube la skin con la ropa.');
- if(viewer)viewer.loadSkin($('cOut').toDataURL(),{model:'auto-detect'});
+ if(viewer)viewer.loadSkin($('cOut'),{model:'auto-detect'}); // desde el lienzo: sincrónico, sirve para arrastrar con fluidez
 }
 function thumbs(){if(S.base)draw('cBase',S.base);if(S.cloth)draw('cCloth',S.cloth);}
 function setSkin(k,d){
