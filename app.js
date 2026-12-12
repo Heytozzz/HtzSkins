@@ -999,7 +999,10 @@ function setSkin(k,d){
 }
 function setupDrop(id,cb){
  const z=$(id),inp=document.createElement('input');inp.type='file';inp.accept='image/png';
- inp.onchange=()=>inp.files[0]&&loadSrc(URL.createObjectURL(inp.files[0]),cb);
+ inp.onchange=()=>{
+  const file=inp.files[0];inp.value='';
+  if(file)loadSrc(URL.createObjectURL(file),cb);
+ };
  z.onclick=()=>inp.click();
  z.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}};
  z.ondragover=e=>{e.preventDefault();z.classList.add('over');};
@@ -1046,6 +1049,25 @@ function selectSkin(d,destination){
  for(const s of Object.values(ST))s.on=false;
  openCreator(false);setSkin('base',d);location.hash=destination;persist();return true;
 }
+$('newFusion').onclick=()=>{
+ if(!confirm('¿Empezar otra fusión? Guarda o descarga el resultado actual antes de continuar si quieres conservarlo.'))return;
+ W.base=null;S.cloth=null;
+ for(const k of ['base','cloth'])P[k]={skin:[],hair:[]};
+ E.H.cloth=Hist();
+ if(C.k==='cloth')C.k=S.base?'base':'dummy';
+ cSync();bC.refresh();
+ for(const id of ['cBase','cCloth']){
+  const canvas=$(id);
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+ }
+ for(const input of $$('#combine input'))input.checked=input.defaultChecked;
+ $('stripOld').checked=$('stripDuringSelection').checked=false;
+ $('stripHint').textContent='';
+ $('tol').value=$('tol').defaultValue;
+ $('tolV').textContent=tol();
+ changeStep(0);update();persist();
+ $('dropBase').focus({preventScroll:true});
+};
 $('editResult').onclick=()=>selectSkin(unpack(pack(LASTOUT)),'editor');
 $('wearResult').onclick=()=>selectSkin(unpack(pack(LASTOUT)),'accesorios');
 $('btnNaked').onclick=()=>{
