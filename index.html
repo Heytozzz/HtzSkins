@@ -17,6 +17,14 @@
 <h1 id="title">Prueba ropa nueva en tu skin</h1>
 </div>
 
+<section class="desk">
+<div class="btns"><button id="stash">Guardar skin</button><button id="gallery">Mis skins</button><button id="transfer">Transferir progreso</button><label><input type="checkbox" id="touch"> Modo táctil</label><small id="status" role="status"></small></div>
+<dialog id="shelf"><button class="close">Cerrar</button><h2>Mis skins</h2><div id="items"></div></dialog>
+<dialog id="backup"><button class="close">Cerrar</button><h2>Transferir progreso</h2>
+<p>El código contiene una copia de tus skins, paletas, ajustes y accesorios locales. Vuelve a copiarlo después de editar. No incluye sesiones ni permisos.</p>
+<textarea id="code" rows="4" aria-label="Código de progreso" placeholder="Pega aquí tu código"></textarea>
+<div class="btns"><button id="copy" class="main">Copiar progreso actual</button><button id="restore">Importar código</button></div><small id="notice" role="status"></small></dialog>
+</section>
 <main class="view" id="sec-fusionador">
 <div class="panel" id="slotF"><div id="stageBox">
 <div class="stage">
@@ -104,7 +112,8 @@
 
 <main class="view one" id="sec-editor" hidden><div class="panel">
 <div class="edbody">
-<div id="benchE"></div>
+<div><div id="benchE"></div>
+<div class="btns mt"><label>Modelo <select id="model"><option value="default">Steve · ancho</option><option value="slim">Alex · delgado</option></select></label><button id="adapt">Autoajustar brazos a Steve</button></div></div>
 <div>
 <fieldset><legend>Skin</legend><div class="seg"><label><input type="radio" name="ek" value="base" checked><span>Tu skin</span></label><label><input type="radio" name="ek" value="cloth"><span>Skin nueva</span></label></div></fieldset>
 <fieldset><legend>Herramienta</legend><div class="tools g2">
@@ -113,9 +122,12 @@
 <label><input type="radio" name="etool" value="pick"><span>Cuentagotas <kbd>I</kbd></span></label>
 <label><input type="radio" name="etool" value="fill"><span>Relleno <kbd>G</kbd></span></label>
 </div></fieldset>
+<fieldset><legend>Degradado</legend><div class="tools g2">
+<label><input type="radio" name="etool" value="line"><span>Línea</span></label><label><input type="radio" name="etool" value="rect"><span>Rectángulo</span></label><label><input type="radio" name="etool" value="circle"><span>Círculo</span></label>
+<label>Final <input type="color" id="eEnd" value="#ffcc55"></label></div></fieldset>
 <fieldset><legend>Color</legend>
 <div class="crow"><input type="color" id="eCol" aria-label="Color del pincel"><code id="eHex"></code></div>
-<div class="rec" id="eRec"></div>
+<div class="rec" id="eRec"></div><details id="ePal"><summary>Paletas</summary><select aria-label="Paleta"></select><div class="rec"></div><div class="btns mt"><button data-new>Nueva</button><button data-auto>Guardar automática</button><button data-add>+ Color</button><button data-del>Eliminar</button></div></details>
 </fieldset>
 <fieldset><legend>Opacidad: <span id="eOpV">100%</span></legend><input type="range" id="eOp" min="1" max="100" value="100" aria-label="Opacidad del pincel"></fieldset>
 <fieldset><legend>Tamaño del pincel</legend><div class="seg s3">
@@ -183,9 +195,12 @@
 <label><input type="radio" name="ctool" value="erase"><span>Borrador <kbd>E</kbd></span></label>
 <label><input type="radio" name="ctool" value="pick"><span>Cuentagotas <kbd>I</kbd></span></label>
 </div></fieldset>
+<fieldset><legend>Degradado</legend><div class="tools g2">
+<label><input type="radio" name="ctool" value="line"><span>Línea</span></label><label><input type="radio" name="ctool" value="rect"><span>Rectángulo</span></label><label><input type="radio" name="ctool" value="circle"><span>Círculo</span></label>
+<label>Final <input type="color" id="cEnd" value="#ffcc55"></label></div></fieldset>
 <fieldset><legend>Color</legend>
 <div class="crow"><input type="color" id="cCol" aria-label="Color del pincel"><code id="cHex"></code></div>
-<div class="rec" id="cRec"></div>
+<div class="rec" id="cRec"></div><details id="cPal"><summary>Paletas</summary><select aria-label="Paleta"></select><div class="rec"></div><div class="btns mt"><button data-new>Nueva</button><button data-auto>Guardar automática</button><button data-add>+ Color</button><button data-del>Eliminar</button></div></details>
 </fieldset>
 <fieldset><legend>Opacidad: <span id="cOpV">100%</span></legend><input type="range" id="cOp" min="1" max="100" value="100" aria-label="Opacidad del pincel"></fieldset>
 <fieldset><legend>Tamaño del pincel</legend><div class="seg s3">

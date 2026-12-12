@@ -145,3 +145,34 @@ button.wc.sel{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--red)}
  #viewWrap{height:clamp(300px,50vh,440px)}
 }
 #lib{display:flex;flex-direction:column;flex:1;gap:10px}
+.desk{max-width:1240px;margin:0 auto 16px;padding:0 12px}
+.desk>div,.navtools,#items>div{align-items:center;flex-wrap:wrap}
+#status{margin-left:auto}
+dialog{background:var(--panel);color:var(--tx);width:min(550px,94vw);border:1px solid var(--line);border-radius:14px;padding:20px}
+dialog::backdrop{background:#0009}
+.close{float:right}
+textarea,details select{background:var(--inner);color:inherit;border:1px solid var(--line);border-radius:6px;padding:8px;width:100%;margin:10px 0}
+summary{cursor:pointer;margin-top:10px}
+#items canvas{image-rendering:pixelated}
+#items strong{overflow-wrap:anywhere;flex:1}
+.flat{overflow:hidden;touch-action:none}
+.navtools{justify-content:center}
+.navtools button[aria-pressed=true]{background:var(--red);color:white}
+.parts{display:flex;gap:16px;align-items:center;justify-content:center;color:var(--mut);font-size:.85rem;max-width:340px;margin:auto}
+.parts>div{display:grid;flex:none;grid-template-columns:repeat(4,24px);grid-template-rows:40px 48px 48px;gap:2px}
+.parts button{background:var(--red);padding:0;border-radius:3px;border:1px solid var(--line)}
+.parts button:nth-child(1){grid-area:1/2/2/4}
+.parts button:nth-child(2){grid-area:2/2/3/4}
+.parts button:nth-child(3){grid-area:2/1}
+.parts button:nth-child(4){grid-area:2/4}
+.parts button:nth-child(5){grid-area:3/2}
+.parts button:nth-child(6){grid-area:3/3}
+.parts button[data-state="1"]{background:var(--mut)}
+.parts button[data-state="2"]{background:transparent;border:1px dashed var(--mut)}
+.touch button,.touch .tools span,.touch .seg span,.touch select{min-height:44px}
+.touch .chip{width:44px;height:44px}
+.touch .parts>div{grid-template-columns:repeat(4,35px);grid-template-rows:48px 60px 60px}
+.touch .parts{flex-wrap:wrap}
+.touch .navtools{position:sticky;top:4px;background:var(--panel);z-index:2}
+.bench,.edbody>*,.panel,.view{min-width:0}
+@media(max-width:760px){.edbody,main{grid-template-columns:minmax(0,1fr)}.btns{flex-wrap:wrap}}
