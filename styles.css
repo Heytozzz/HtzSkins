@@ -176,3 +176,29 @@ summary{cursor:pointer;margin-top:10px}
 .touch .navtools{position:sticky;top:4px;background:var(--panel);z-index:2}
 .bench,.edbody>*,.panel,.view{min-width:0}
 @media(max-width:760px){.edbody,main{grid-template-columns:minmax(0,1fr)}.btns{flex-wrap:wrap}}
+#shelf{width:min(1080px,96vw);max-height:92dvh}
+.collection,#resultStep{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:20px;align-items:start}
+#items{padding:6px;overflow:auto;max-height:68dvh;align-content:start}
+#chosen{background:var(--inner);padding:14px;border-radius:10px;min-width:0}
+#chosen h3{margin:0 0 8px;overflow-wrap:anywhere}
+#largeSkin,#flatSkin{display:block;width:100%!important;height:auto!important;max-width:36dvh;margin:auto;touch-action:none}
+#flatSkin{image-rendering:pixelated}
+#chosen .btns,#resultStep .btns,#uploadStep .btns,#presetTools,.desk .btns{flex-wrap:wrap}
+.wizard progress{width:100%;accent-color:var(--red);height:10px}
+.wizard h2{margin:6px 0}
+#counter{color:var(--mut)}
+#uploadState,#colorNote{display:block;margin-top:12px}
+.steps{justify-content:space-between}
+#nextStep{margin-left:auto}
+.stops,.stops span{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.stops{margin-top:12px}
+.stops input[type=color]{width:42px;height:38px;padding:1px}
+.stops button{padding:3px 6px}
+.ramp{height:14px;border-radius:6px;margin:10px 0}
+@media(max-width:760px){
+ .collection,#resultStep{grid-template-columns:minmax(0,1fr)}
+ #items{display:flex;overflow-x:auto;gap:12px}
+ #items .wc{width:106px}
+ #largeSkin,#flatSkin{max-width:28dvh}
+ #shelf{padding:12px}
+}

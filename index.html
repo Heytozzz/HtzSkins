@@ -19,14 +19,35 @@
 
 <section class="desk">
 <div class="btns"><button id="stash">Guardar skin</button><button id="gallery">Mis skins</button><button id="transfer">Transferir progreso</button><label><input type="checkbox" id="touch"> Modo táctil</label><small id="status" role="status"></small></div>
-<dialog id="shelf"><button class="close">Cerrar</button><h2>Mis skins</h2><div id="items"></div></dialog>
+<dialog id="shelf"><button class="close">Cerrar</button><h2>Mis skins</h2><div class="collection"><div id="items" class="wgrid"></div>
+<aside id="chosen"><h3 id="chosenName"></h3><canvas id="largeSkin"></canvas><img id="flatSkin" alt="Textura" hidden>
+<div class="btns mt"><button class="main" id="editSaved">Editar</button><button id="downloadSaved">Descargar</button><button id="deleteSaved">Eliminar</button></div><button id="useSaved" class="mt" hidden>Usar en este paso</button></aside></div></dialog>
 <dialog id="backup"><button class="close">Cerrar</button><h2>Transferir progreso</h2>
 <p>El código contiene una copia de tus skins, paletas, ajustes y accesorios locales. Vuelve a copiarlo después de editar. No incluye sesiones ni permisos.</p>
 <textarea id="code" rows="4" aria-label="Código de progreso" placeholder="Pega aquí tu código"></textarea>
 <div class="btns"><button id="copy" class="main">Copiar progreso actual</button><button id="restore">Importar código</button></div><small id="notice" role="status"></small></dialog>
 </section>
-<main class="view" id="sec-fusionador">
-<div class="panel" id="slotF"><div id="stageBox">
+<main class="view one" id="sec-fusionador">
+<header class="panel wizard"><small id="counter"></small><h2 id="stepTitle"></h2><progress id="progress" max="7"></progress></header>
+<section class="panel" id="uploadStep"><div class="drop" id="dropBase" tabindex="0" role="button" aria-label="Subir tu skin">
+<canvas class="px" id="cBase" width="64" height="64"></canvas>
+<p>Arrastra tu skin aquí o toca para elegir un PNG de 64×64.</p>
+</div><div class="drop" id="dropCloth" tabindex="0" role="button" aria-label="Subir skin con ropa">
+<canvas class="px" id="cCloth" width="64" height="64"></canvas>
+<p>Arrastra aquí la skin de la que quieres tomar la ropa.</p>
+</div>
+<div class="btns mt"><button id="fromGallery">Mis skins</button><button id="fromEditor">Usar skin seleccionada</button><span id="presetSlot"></span></div>
+<small id="uploadState"></small></section>
+<section class="panel edbody" id="colorStep" hidden><div id="benchF"></div><div><small id="fHint"></small>
+<div class="chips"><span>Piel</span><div id="ch_skin"></div></div>
+<div class="chips"><span>Cabello</span><div id="ch_hair"></div></div>
+<label class="mt" for="tol">Tolerancia de color: <span id="tolV">12</span></label>
+<input type="range" id="tol" min="0" max="60" value="12">
+<div class="btns mt"><button id="btnAuto">Sugerencia automática</button></div>
+
+<div class="btns mt" id="presetTools"><button id="btnNaked">Quitar ropa</button><button id="btnSave">Guardar preset</button></div>
+<small id="colorNote" role="status"></small></div></section>
+<section id="resultStep" hidden><div class="panel" id="slotF"><div id="stageBox">
 <div class="stage">
 <div id="viewWrap" tabindex="0" aria-label="Modelo 3D. En Accesorios, arrastra un accesorio para moverlo; con el teclado, las flechas lo mueven un píxel."><canvas id="view"></canvas></div>
 <div class="sfoot">
@@ -39,47 +60,22 @@
 <div class="btns mt"><button class="main" id="btnDl" disabled>Descargar skin</button></div>
 </div></div>
 
-<div class="side">
-<div class="panel">
-<h2>Tu skin</h2>
-<div class="drop" id="dropBase" tabindex="0" role="button" aria-label="Subir tu skin">
-<canvas class="px" id="cBase" width="64" height="64"></canvas>
-<p>Arrastra tu skin aquí o toca para elegir un PNG de 64×64.</p>
-</div>
-<div class="btns mt"><button id="btnNaked" disabled>Quitar ropa</button><button id="btnSave" disabled>Guardar preset</button></div>
-<small class="mt">"Quitar ropa" pinta el cuerpo con tu tono de piel. El preset se queda en este navegador.</small>
-</div>
-
-<div class="panel">
-<h2>Skin con la ropa</h2>
-<div class="drop" id="dropCloth" tabindex="0" role="button" aria-label="Subir skin con ropa">
-<canvas class="px" id="cCloth" width="64" height="64"></canvas>
-<p>Arrastra aquí la skin de la que quieres tomar la ropa.</p>
-</div>
-</div>
-
-<div class="panel">
-<h2>Retocar</h2>
-<p class="note">Pinta o corrige cualquiera de las dos skins en el Editor.</p>
-<div class="btns"><button id="edBase" disabled>Editar tu skin</button><button id="edCloth" disabled>Editar skin nueva</button></div>
-</div>
-
-<div class="panel" id="combine">
-<h2>Combinar</h2>
+<div><div class="panel" id="combine">
+<h2>Combinar</h2><p>Marca las partes que quieres reemplazar. Las demás se conservarán de tu primera skin.</p>
 <fieldset><legend>Cabello</legend>
 <div class="seg">
-<label><input type="radio" name="hair" value="mine" checked><span>Mantener el mío</span></label>
-<label><input type="radio" name="hair" value="new"><span>Usar el de la nueva</span></label>
+<label><input type="radio" name="hair" value="mine" checked><span>Primera skin</span></label>
+<label><input type="radio" name="hair" value="new"><span>Segunda skin</span></label>
 </div>
 </fieldset>
-<fieldset><legend>Ropa de la skin nueva en</legend>
+<fieldset><legend>Reemplazar con la segunda skin</legend>
 <div class="grid">
 <label><input type="checkbox" id="p_head"> Cabeza</label>
 <label><input type="checkbox" id="p_torso" checked> Torso</label>
 <label><input type="checkbox" id="p_arms" checked> Brazos</label>
 <label><input type="checkbox" id="p_legs" checked> Piernas</label>
 </div></fieldset>
-<fieldset><legend>Mi segunda capa encima de la ropa nueva en</legend>
+<fieldset><legend>Conservar encima la capa exterior de la primera skin</legend>
 <div class="grid">
 <label><input type="checkbox" id="k_head" checked> Cabeza</label>
 <label><input type="checkbox" id="k_torso"> Torso</label>
@@ -87,35 +83,16 @@
 <label><input type="checkbox" id="k_legs"> Piernas</label>
 </div></fieldset>
 </div>
-</div>
 
-<div class="panel wide">
-<h2>Piel y cabello</h2>
-<div class="edbody">
-<div id="benchF"></div>
-<div>
-<fieldset><legend>Skin</legend><div class="seg"><label><input type="radio" name="fk" value="base" checked><span>Tu skin</span></label><label><input type="radio" name="fk" value="cloth"><span>Skin nueva</span></label></div></fieldset>
-<fieldset><legend>Al tocar un píxel</legend><div class="tools">
-<label><input type="radio" name="fmode" value="skin" checked><span><b class="dot y"></b> Añadir color de piel</span></label>
-<label><input type="radio" name="fmode" value="hair"><span><b class="dot r"></b> Añadir color de cabello</span></label>
-</div></fieldset>
-<small id="fHint"></small>
-<div class="chips"><span>Piel</span><div id="ch_skin"></div></div>
-<div class="chips"><span>Cabello</span><div id="ch_hair"></div></div>
-<label class="mt" for="tol">Tolerancia de color: <span id="tolV">12</span></label>
-<input type="range" id="tol" min="0" max="60" value="12">
-<div class="btns mt"><button id="btnAuto">Sugerencia automática</button></div>
-</div>
-</div>
-</div>
+<div class="btns mt"><button class="main" id="saveResult">Guardar resultado</button><button id="editResult">Editar</button><button id="wearResult">Añadir cosméticos</button></div></div></section>
+<div class="btns steps"><button id="prevStep">Anterior</button><button class="main" id="nextStep">Siguiente</button></div>
 </main>
-
 <main class="view one" id="sec-editor" hidden><div class="panel">
 <div class="edbody">
 <div><div id="benchE"></div>
 <div class="btns mt"><label>Modelo <select id="model"><option value="default">Steve · ancho</option><option value="slim">Alex · delgado</option></select></label><button id="adapt">Autoajustar brazos a Steve</button></div></div>
 <div>
-<fieldset><legend>Skin</legend><div class="seg"><label><input type="radio" name="ek" value="base" checked><span>Tu skin</span></label><label><input type="radio" name="ek" value="cloth"><span>Skin nueva</span></label></div></fieldset>
+
 <fieldset><legend>Herramienta</legend><div class="tools g2">
 <label><input type="radio" name="etool" value="pen" checked><span>Pincel <kbd>B</kbd></span></label>
 <label><input type="radio" name="etool" value="erase"><span>Borrador <kbd>E</kbd></span></label>
@@ -124,7 +101,9 @@
 </div></fieldset>
 <fieldset><legend>Degradado</legend><div class="tools g2">
 <label><input type="radio" name="etool" value="line"><span>Línea</span></label><label><input type="radio" name="etool" value="rect"><span>Rectángulo</span></label><label><input type="radio" name="etool" value="circle"><span>Círculo</span></label>
-<label>Final <input type="color" id="eEnd" value="#ffcc55"></label></div></fieldset>
+</div><div id="eGradient" hidden>
+ <div class="stops"><input type="color" aria-label="Color inicial" id="eStart"><span id="eStops"></span><input type="color" aria-label="Color final" id="eEnd" value="#ffcc55"></div>
+ <div class="ramp"></div><button id="eAdd">+ Añadir color</button></div></fieldset>
 <fieldset><legend>Color</legend>
 <div class="crow"><input type="color" id="eCol" aria-label="Color del pincel"><code id="eHex"></code></div>
 <div class="rec" id="eRec"></div><details id="ePal"><summary>Paletas</summary><select aria-label="Paleta"></select><div class="rec"></div><div class="btns mt"><button data-new>Nueva</button><button data-auto>Guardar automática</button><button data-add>+ Color</button><button data-del>Eliminar</button></div></details>
@@ -135,7 +114,7 @@
 </div></fieldset>
 <div class="btns"><button id="eUndo" disabled>↶ Deshacer</button><button id="eRedo" disabled>↷ Rehacer</button></div>
 <div class="btns mt"><button id="eOpen">Abrir PNG</button><button id="eDl" disabled>Descargar</button></div>
-<div class="btns mt"><button class="main" id="edClose">Ver resultado</button></div>
+<div class="btns mt"><button class="main" id="edClose">Añadir cosméticos</button></div>
 <small class="mt" id="eHint"></small>
 <small class="mt">Ctrl + Z deshace y Ctrl + Y rehace. Teclas 1, 2 y 3 cambian el tamaño. En 3D, arrastra fuera de la skin para girarla.</small>
 </div>
@@ -197,7 +176,9 @@
 </div></fieldset>
 <fieldset><legend>Degradado</legend><div class="tools g2">
 <label><input type="radio" name="ctool" value="line"><span>Línea</span></label><label><input type="radio" name="ctool" value="rect"><span>Rectángulo</span></label><label><input type="radio" name="ctool" value="circle"><span>Círculo</span></label>
-<label>Final <input type="color" id="cEnd" value="#ffcc55"></label></div></fieldset>
+</div><div id="cGradient" hidden>
+ <div class="stops"><input type="color" aria-label="Color inicial" id="cStart"><span id="cStops"></span><input type="color" aria-label="Color final" id="cEnd" value="#ffcc55"></div>
+ <div class="ramp"></div><button id="cAdd">+ Añadir color</button></div></fieldset>
 <fieldset><legend>Color</legend>
 <div class="crow"><input type="color" id="cCol" aria-label="Color del pincel"><code id="cHex"></code></div>
 <div class="rec" id="cRec"></div><details id="cPal"><summary>Paletas</summary><select aria-label="Paleta"></select><div class="rec"></div><div class="btns mt"><button data-new>Nueva</button><button data-auto>Guardar automática</button><button data-add>+ Color</button><button data-del>Eliminar</button></div></details>
