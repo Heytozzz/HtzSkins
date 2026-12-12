@@ -8,6 +8,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Pixelify+Sans:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<style>
+#replaceDialog{width:min(600px,94vw);max-height:90vh;overflow:auto;box-sizing:border-box}
+#replaceDialog .close{position:static;float:none}
+.replaceGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+#replacePreview{width:100%;height:auto;image-rendering:pixelated;cursor:crosshair;background:repeating-conic-gradient(#595959 0 25%,#474747 0 50%) 0/16px 16px}
+#replacePalette{display:flex;flex-wrap:wrap;align-content:flex-start;gap:7px;padding:5px;max-height:180px;overflow:auto}
+#replacePalette button{padding:0;width:28px;height:28px;min-height:0;border:1px solid #999;border-radius:6px}
+#replacePalette button[aria-pressed=true]{outline:2px solid #f44;outline-offset:1px;box-shadow:inset 0 0 0 2px white}
+#replaceCount{display:block;margin:8px 0}
+#hairOptions[hidden]{display:none}
+@media(max-width:500px){.replaceGrid{grid-template-columns:1fr}#replacePreview{max-width:210px;justify-self:center}#replacePalette{max-height:112px}}
+</style>
 </head>
 <body>
 <div class="top">
@@ -66,6 +78,10 @@
 <div><fieldset class="panel"><legend>Ropa original</legend>
 <label><input type="checkbox" id="stripOld"> Quitar ropa</label>
 <small id="stripHint" class="mt" role="status"></small></fieldset>
+<fieldset class="mt"><legend>Tono del cabello</legend>
+<button id="hairToggle" aria-pressed="false">Reemplazar color del cabello</button>
+<div id="hairOptions" hidden><label>Nuevo tono <input id="hairTint" type="color" value="#d63a3a"></label>
+<small id="hairMessage" role="status"></small></div></fieldset>
 <div class="panel mt" id="combine">
 <h2>Combinar</h2><p>Marca las partes que quieres reemplazar. Las demás se conservarán de tu primera skin.</p>
 <fieldset><legend>Cabello</legend>
@@ -109,10 +125,10 @@
 <label><input type="radio" name="etool" value="line"><span>Línea</span></label><label><input type="radio" name="etool" value="rect"><span>Rectángulo</span></label><label><input type="radio" name="etool" value="circle"><span>Círculo</span></label>
 </div><div id="eGradient" hidden>
  <div class="stops"><input type="color" aria-label="Color inicial" id="eStart"><span id="eStops"></span><input type="color" aria-label="Color final" id="eEnd" value="#ffcc55"></div>
- <div class="ramp"></div><button id="eAdd">+ Añadir color</button></div></fieldset>
+ <div class="ramp"></div><div class="btns"><button id="eAdd">+ Añadir color</button><button id="eReverse">Invertir colores</button></div></div></fieldset>
 <fieldset><legend>Color</legend>
 <div class="crow"><input type="color" id="eCol" aria-label="Color del pincel"><code id="eHex"></code></div>
-<div class="rec" id="eRec"></div><details id="ePal"><summary>Paletas</summary><select aria-label="Paleta"></select><div class="rec"></div><div class="btns mt"><button data-new>Nueva</button><button data-auto>Guardar automática</button><button data-add>+ Color</button><button data-del>Eliminar</button></div></details>
+<button id="eReplace" disabled>Reemplazar colores</button><div class="rec" id="eRec"></div><details id="ePal"><summary>Paletas</summary><select aria-label="Paleta"></select><div class="rec"></div><div class="btns mt"><button data-new>Nueva</button><button data-auto>Guardar automática</button><button data-add>+ Color</button><button data-del>Eliminar</button></div></details>
 </fieldset>
 <fieldset><legend>Opacidad: <span id="eOpV">100%</span></legend><input type="range" id="eOp" min="1" max="100" value="100" aria-label="Opacidad del pincel"></fieldset>
 <fieldset><legend>Tamaño del pincel</legend><div class="seg s3">
@@ -212,6 +228,20 @@
 
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.0/bundles/skinview3d.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<dialog id="replaceDialog" aria-labelledby="replaceTitle">
+<h2 id="replaceTitle">Reemplazar colores</h2>
+<p>Selecciona tonos en la textura o en la paleta. Se cambiarán en ambas capas de la skin.</p>
+<div class="replaceGrid">
+<canvas width="64" height="64" id="replacePreview" aria-label="Vista previa de la textura"></canvas>
+<div><div id="replacePalette"></div>
+<small id="replaceCount" role="status"></small>
+<button id="replaceClear">Limpiar selección</button></div>
+</div>
+<div class="btns mt"><label>Nuevo tono <input type="color" id="replaceTarget"></label>
+<label><input type="checkbox" checked id="keepShades"> Conservar luces y sombras</label></div>
+<small>Desmarca la casilla para aplicar el color exacto.</small>
+<div class="btns mt"><button class="close">Cancelar</button><button class="main" id="replaceApply">Aplicar cambios</button></div>
+</dialog>
 <script src="app.js"></script>
 </body>
 </html>

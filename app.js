@@ -423,7 +423,7 @@ function ePaint(h){
  for(const n of brushCells(h.n,E.size)){if(E.hit.has(n))continue;E.hit.add(n);const i=n*4; // cada píxel se toca una vez por trazo
   if(E.tool==='erase'){D[i+3]=Math.round(D[i+3]*(1-a));if(!D[i+3])D[i]=D[i+1]=D[i+2]=0;}else blendPx(D,i,E.col,a);}
 }
-function eBtns(){syncModel();const h=E.H[E.k];$('eUndo').disabled=!S[E.k]||!h.u.length;$('eRedo').disabled=!S[E.k]||!h.r.length;$('eDl').disabled=!S[E.k];}
+function eBtns(){$("eReplace").disabled=!S[E.k];syncModel();const h=E.H[E.k];$('eUndo').disabled=!S[E.k]||!h.u.length;$('eRedo').disabled=!S[E.k]||!h.r.length;$('eDl').disabled=!S[E.k];}
 function eDone(){schedule();drawPalettes();BASEV++;thumbs();update();bE.refresh();bF.refresh();bC.refresh();eBtns();}
 function eUndo(back){const d=S[E.k];if(d&&hStep(E.H[E.k],d.data,back))eDone();}
 const bE=makeBench($('benchE'),{id:'e',def:'3d',layers:true,
@@ -875,6 +875,7 @@ addEventListener('hashchange',route);
 
 // Atajos: Ctrl+Z / Ctrl+Y y teclas de herramienta en el Editor y en Crear accesorio
 addEventListener('keydown',e=>{
+ if($('replaceDialog').open)return;
  if(e.target.closest('textarea,select,input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=color])'))return;
  const ed=SEC==='editor',cr=SEC==='accesorios'&&C.open;if(!ed&&!cr)return;
  const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
@@ -928,6 +929,98 @@ for(const id of ['stripOld','stripDuringSelection']){
   update();
  };
 }
+// Use the target hue and saturation at the source HSL lightness.
+function tintRGB(r,g,b,target){
+ const l=(Math.max(r,g,b)+Math.min(r,g,b))/2;
+ const hi=Math.max(...target),lo=Math.min(...target),mid=(hi+lo)/2;
+ const range=Math.min(mid,255-mid);
+ if(!range)return [l,l,l].map(Math.round);
+ const scale=Math.min(l,255-l)/range;
+ return target.map(v=>Math.round(l+(v-mid)*scale));
+}
+function dyeHair(data,source,palette,threshold,target){
+ let count=0;
+ each([...HAIR_B,...HAIR_O],i=>{
+  if(!data[i+3]||!near(source,i,palette,threshold))return;
+  data.set(tintRGB(source[i],source[i+1],source[i+2],target),i);
+  count++;
+ });
+ return count;
+}
+function reverseGradient(state,end){
+ const last=unhex(end.value);
+ end.value=hex(state.col);
+ state.stops.reverse();
+ state.setCol(last);
+ state.drawStops();
+}
+function replacePixels(src,chosen,target,shade){
+ const out=src.slice();
+ for(let i=0;i<src.length;i+=4){
+  if(!src[i+3]||!chosen.has(hex([src[i],src[i+1],src[i+2]])))continue;
+  out.set(shade?tintRGB(src[i],src[i+1],src[i+2],target):target,i);
+ }
+ return out;
+}
+$('eReverse').onclick=()=>reverseGradient(E,$('eEnd'));
+$('hairToggle').onclick=()=>{
+ const enabled=$('hairToggle').getAttribute('aria-pressed')!=='true';
+ hairUI(enabled);update();
+};
+function hairUI(on){
+ $('hairToggle').setAttribute('aria-pressed',String(on));
+ $('hairToggle').textContent=on?'Restaurar color del cabello':'Reemplazar color del cabello';
+ $('hairOptions').hidden=!on;
+}
+$('hairTint').oninput=update;
+$('eReplace').onclick=()=>{
+ const skin=S[E.k],dialog=$('replaceDialog'),palette=$('replacePalette');
+ if(!skin)return;
+ const src=skin.data.slice(),counts=new Map(),selected=new Set(),buttons=new Map();
+ const preview=$('replacePreview'),context=preview.getContext('2d');
+ const key=i=>hex([src[i],src[i+1],src[i+2]]);
+ for(let i=0;i<src.length;i+=4)if(src[i+3]){
+  const h=key(i);counts.set(h,(counts.get(h)||0)+1);
+ }
+ let result;
+ function refresh(){
+  result=replacePixels(src,selected,unhex($('replaceTarget').value),$('keepShades').checked);
+  context.putImageData(new ImageData(result,64,64),0,0);
+  $('replaceCount').textContent=selected.size+' de '+counts.size+' colores seleccionados';
+  $('replaceApply').disabled=!result.some((v,i)=>v!==src[i]);
+ }
+ function toggle(h){
+  if(!buttons.has(h))return;
+  if(selected.has(h))selected.delete(h);else selected.add(h);
+  buttons.get(h).setAttribute('aria-pressed',String(selected.has(h)));
+  refresh();
+ }
+ palette.replaceChildren();
+ for(const [h,n] of [...counts].sort((a,b)=>b[1]-a[1])){
+  const button=document.createElement('button');
+  button.style.background=h;button.title=h+' · '+n+' px';
+  button.setAttribute('aria-label',button.title);
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>toggle(h);buttons.set(h,button);palette.append(button);
+ }
+ preview.onclick=e=>{
+  const r=preview.getBoundingClientRect();
+  const i=4*(Math.floor(64*(e.clientX-r.left)/r.width)+64*Math.floor(64*(e.clientY-r.top)/r.height));
+  if(src[i+3])toggle(key(i));
+ };
+ $('replaceTarget').value=hex(E.col);
+ $('replaceTarget').oninput=$('keepShades').onchange=refresh;
+ $('replaceClear').onclick=()=>{
+  selected.clear();buttons.forEach(b=>b.setAttribute('aria-pressed','false'));refresh();
+ };
+ $('replaceApply').onclick=()=>{
+  if(S[E.k]===skin&&selected.size){
+   hSnap(E.H[E.k],skin.data);skin.data.set(result);eDone();
+  }
+  dialog.close();
+ };
+ refresh();dialog.showModal();
+};
 function merge(){
  const o=new ImageData(new Uint8ClampedArray(W.base.data),64,64),D=o.data,Cl=W.cloth.data,B=W.base.data;
  const th=tol(),pb=P.base,pc=P.cloth,hair=document.querySelector('input[name=hair]:checked').value;
@@ -977,6 +1070,11 @@ function merge(){
    if(near(Cl,i,pc.hair,th))cp(D,Cl,i);
    else if(same(i)&&near(B,i,pb.hair,th))D[i+3]=0; // quitar tu cabello
   });
+ }
+ if($('hairToggle').getAttribute('aria-pressed')==='true'){
+  const mine=hair==='mine';
+  const count=dyeHair(D,mine?B:Cl,mine?pb.hair:pc.hair,th,unhex($('hairTint').value));
+  $('hairMessage').textContent=count?'Se conservan las luces y sombras del cabello elegido.':'Marca los tonos de cabello en el paso '+(mine?3:6)+'.';
  }
  return o;
 }
@@ -1051,6 +1149,7 @@ function selectSkin(d,destination){
 }
 $('newFusion').onclick=()=>{
  if(!confirm('¿Empezar otra fusión? Guarda o descarga el resultado actual antes de continuar si quieres conservarlo.'))return;
+ hairUI(false);$('hairTint').value=$('hairTint').defaultValue;
  W.base=null;S.cloth=null;
  for(const k of ['base','cloth'])P[k]={skin:[],hair:[]};
  E.H.cloth=Hist();
@@ -1284,7 +1383,7 @@ const KEY='htz.workspace.1';
 const controls=()=>[$('touch'),...$$('#combine input'),$('tol'),$('eEnd'),$('cEnd'),$('cDim')];
 const checked=c=>['checkbox','radio'].includes(c.type);
 function snapshot(){
- return {version:1,stripOld:$('stripOld').checked,preset,first:pack(W.base),step,stops:[E.stops,C.stops],base:pack(S.base),cloth:pack(S.cloth),saved,palettes,active,P,
+ return {version:1,hairEnabled:$('hairToggle').getAttribute('aria-pressed')==='true',hairTint:$('hairTint').value,stripOld:$('stripOld').checked,preset,first:pack(W.base),step,stops:[E.stops,C.stops],base:pack(S.base),cloth:pack(S.cloth),saved,palettes,active,P,
   editor:E.k,colors:[E.col,C.col],settings:controls().map(c=>checked(c)?c.checked:c.value),
   draft:encode(C.L),source:C.k,name:$('accName').value,category:$('accCat').value,view:C.view,
   lib:LIB,state:ST};
@@ -1327,6 +1426,8 @@ function validate(w){
  return w;
 }
 function hydrate(w){
+ hairUI(w.hairEnabled===true);
+ $('hairTint').value=/^#[0-9a-f]{6}$/i.test(w.hairTint)?w.hairTint:'#d63a3a';
  $('stripOld').checked=$('stripDuringSelection').checked=w.stripOld===true;
  BASEV++;
  preset=w.preset||null;recall.hidden=!preset;
