@@ -231,7 +231,14 @@ function makeBench(root,o){
   if(B.cells){x.lineWidth=2;x.strokeStyle='#fff';for(const n of B.cells)x.strokeRect((n%64)*Z+1,(n>>6)*Z+1,Z-2,Z-2);}
  }
  function hitAt(cx,cy){
-  if(B.is3){if(!B.v||!B.tex)return null;const l=q('.lyr');return pick3(B.v,c3,cx,cy,l?l.value:'auto',B.tex);}
+  if(B.is3){if(!B.v||!B.tex)return null;const l=q('.lyr');const layer=l?l.value:'auto';
+   const hit=pick3(B.v,c3,cx,cy,layer,B.tex);
+   if(hit){
+    hit.layer=layer;
+    const box=INV[hit.n]?.b;
+    hit.outerVisible=box!=null&&B.v.playerObject.skin[PARTS[box>>1]].outerLayer.visible;
+   }
+   return hit;}
   const r=c2.getBoundingClientRect(),X=Math.floor((cx-r.left)/r.width*64),Y=Math.floor((cy-r.top)/r.height*64);
   return X<0||Y<0||X>63||Y>63?null:{x:X,y:Y,n:Y*64+X};
  }
@@ -370,7 +377,7 @@ function autoPal(k){
 
 // ---------- Color, recientes, tamaño y herramienta (Editor y Crear) ----------
 function wireTools(pfx,st,hints,hintEl,bench){
- for(const t of ['line','rect','circle'])hints[t]='Arrastra desde el inicio hasta el final del degradado. En 3D se limita a la pieza y capa iniciales.';
+ for(const t of ['line','rect','circle'])hints[t]='Arrastra desde el inicio hasta el final del degradado. En 3D se respeta la capa elegida en cada píxel de la pieza.';
  const gradient=$(pfx+'Gradient'),startColor=$(pfx+'Start'),endColor=$(pfx+'End'),middle=$(pfx+'Stops');
  st.stops=[];
  st.gradientColors=()=>[st.col,...st.stops.map(unhex),unhex(endColor.value)];
@@ -915,27 +922,49 @@ vWrap.addEventListener('keydown',e=>{ // alternativa de teclado: una flecha muev
  e.preventDefault();const s=st(SEL);s.du+=d[0];s.dv+=d[1];saveLib();renderLib();update();
 });
 
+for(const id of ['stripOld','stripDuringSelection']){
+ $(id).onchange=()=>{
+  $('stripOld').checked=$('stripDuringSelection').checked=$(id).checked;
+  update();
+ };
+}
 function merge(){
  const o=new ImageData(new Uint8ClampedArray(W.base.data),64,64),D=o.data,Cl=W.cloth.data,B=W.base.data;
  const th=tol(),pb=P.base,pc=P.cloth,hair=document.querySelector('input[name=hair]:checked').value;
- const same=i=>D[i]===B[i]&&D[i+1]===B[i+1]&&D[i+2]===B[i+2]&&D[i+3]===B[i+3];
+ const requested=$('stripOld').checked,strip=requested&&pb.skin.length>0;
+ $('stripHint').textContent=requested&&!strip?'Selecciona tu tono de piel en el paso 2.':
+  requested&&!pc.skin.length?'Solo se detectan zonas transparentes. Marca la piel de la segunda skin en el paso 5.':
+  'Usa tu tono de piel donde la segunda skin deja piel al descubierto. Solo afecta a las partes reemplazadas.';
+ // Preparar una copia para que ni el pelo ni la capa exterior recuperen la ropa anterior.
+ const original=strip?B.slice():B;
  for(const p in R){
   if(!$('p_'+p).checked)continue;
+  const remove=strip&&p!=='head';
+  const exposed=i=>!Cl[i+3]||near(Cl,i,pc.skin,th);
+  const paintSkin=i=>{
+   if(near(B,i,pb.skin,th)||near(B,i,pb.hair,th))return;
+   original.set(pb.skin[0],i);original[i+3]=255;
+  };
   each(R[p].b,i=>{
-   if(Cl[i+3]===0)return;
-   if(p!=='head'&&near(Cl,i,pc.skin,th))return; // es piel: se queda la tuya
-   cp(D,Cl,i);
+   if(remove&&exposed(i)&&(B[i+3]||Cl[i+3]))paintSkin(i);
+   cp(D,!Cl[i+3]||(p!=='head'&&near(Cl,i,pc.skin,th))?original:Cl,i);
   });
-  each(R[p].o,i=>cp(D,Cl,i)); // la capa exterior nueva reemplaza la tuya por completo
+  R[p].o.forEach((rect,j)=>{
+   const [x,y]=rect,[bx,by]=R[p].b[j],offset=4*((by-y)*64+bx-x);
+   each([rect],i=>{
+    const base=i+offset,skinOverlay=remove&&near(Cl,i,pc.skin,th);
+    if(remove&&(exposed(base)||skinOverlay)&&!near(B,i,pb.hair,th))original[i+3]=0;
+    cp(D,Cl,i);
+    if(skinOverlay)D.set(pb.skin[0],i);
+    if($('k_'+p).checked&&original[i+3]&&!near(B,i,pb.hair,th))cp(D,original,i);
+   });
+  });
  }
- for(const p in R){ // tu segunda capa: solo si marcaste la casilla
-  if(!$('k_'+p).checked||!$('p_'+p).checked)continue;
-  each(R[p].o,i=>{if(B[i+3]>0&&!near(B,i,pb.hair,th))cp(D,B,i);});
- }
+ const same=i=>D[i]===original[i]&&D[i+1]===original[i+1]&&D[i+2]===original[i+2]&&D[i+3]===original[i+3];
  if(hair==='mine'){
   // primero se quita el cabello que trae la skin nueva (lo que no vino de tu skin)
   each(HAIR_O,i=>{if(!same(i)&&near(Cl,i,pc.hair,th))D[i+3]=0;});
-  each(HAIR_B,i=>{if(!same(i)&&near(Cl,i,pc.hair,th))cp(D,B,i);});
+  each(HAIR_B,i=>{if(!same(i)&&near(Cl,i,pc.hair,th))cp(D,original,i);});
   each(HAIR_B,i=>{if(near(B,i,pb.hair,th))cp(D,B,i);});
   each(HAIR_O,i=>{if(near(B,i,pb.hair,th))cp(D,B,i);});
  }else{
@@ -981,6 +1010,7 @@ const titles=['Selecciona tu skin','Elige los colores de tu piel','Elige los col
 function showStep(){
  const input=step===0||step===3,final=step===6,color=!input&&!final;
  F.k=step<3?'base':'cloth';F.mode=step%3===2?'hair':'skin';
+ $('stripStep').hidden=step!==4;
  $('counter').textContent='Paso '+(step+1)+' de 7';$('progress').value=step+1;
  $('stepTitle').textContent=titles[step];
  $('uploadStep').hidden=!input;$('colorStep').hidden=!color;$('resultStep').hidden=!final;
@@ -1047,25 +1077,43 @@ function beginGradient(state,data,start){
  const tool=state.tool;
  if(!['line','rect','circle'].includes(tool))return false;
  const original=data.slice(),colors=state.gradientColors();
+ // Las dos capas de la misma pieza tienen el mismo dibujo en distintas zonas del PNG.
+ // Medimos la forma en coordenadas de la base y elegimos el destino píxel a píxel.
  const box=start.outer===undefined?null:INV[start.n]?.b;
- state.gradient=end=>{
-  if(box!=null&&INV[end.n]?.b!==box)return;
+ const base=box==null?null:box&~1;
+ const layer=start.layer||'auto';
+ const offset=base==null?0:BOX[base+1][0]-BOX[base][0]+64*(BOX[base+1][1]-BOX[base][1]);
+ const visible=base!=null&&layer==='auto'&&start.outerVisible!==false
+  ?(state===C?cTex().data:original):null;
+ function position(hit){
+  if(base==null)return hit;
+  const id=INV[hit.n]?.b;
+  if(id!==base&&id!==base+1)return null;
+  const n=hit.n-(id===base+1?offset:0);
+  return {x:n%64,y:n>>6};
+ }
+ const origin=position(start);
+ state.gradient=hit=>{
+  const end=position(hit);if(!end)return;
   data.set(original);
-  const dx=end.x-start.x,dy=end.y-start.y,r=Math.hypot(dx,dy);
+  const dx=end.x-origin.x,dy=end.y-origin.y,r=Math.hypot(dx,dy);
   function pixel(x,y,t){
    if(x<0||x>=64||y<0||y>=64)return;
-   const n=y*64+x;
-   if(box!=null&&INV[n]?.b!==box)return;
+   let n=y*64+x;
+   if(base!=null){
+    if(INV[n]?.b!==base)return;
+    if(layer==='outer'||(visible&&visible[(n+offset)*4+3]))n+=offset;
+   }
    const at=Math.min(1,Math.max(0,t))*(colors.length-1),j=Math.min(colors.length-2,Math.floor(at));
    blendPx(data,n*4,colors[j].map((v,i)=>Math.round(v+(colors[j+1][i]-v)*(at-j))),state.op/100);
   }
-  if(!r)return pixel(start.x,start.y,0);
+  if(!r)return pixel(origin.x,origin.y,0);
   if(tool==='line'){
    const steps=Math.max(Math.abs(dx),Math.abs(dy));
-   for(let i=0;i<=steps;i++)pixel(start.x+Math.round(dx*i/steps),start.y+Math.round(dy*i/steps),i/steps);
+   for(let i=0;i<=steps;i++)pixel(origin.x+Math.round(dx*i/steps),origin.y+Math.round(dy*i/steps),i/steps);
   }else{
    for(let y=0;y<64;y++)for(let x=0;x<64;x++){
-    const a=x-start.x,b=y-start.y;
+    const a=x-origin.x,b=y-origin.y;
     if(tool==='circle'){
      const distance=Math.hypot(a,b);
      if(distance<=r)pixel(x,y,distance/r);
@@ -1214,7 +1262,7 @@ const KEY='htz.workspace.1';
 const controls=()=>[$('touch'),...$$('#combine input'),$('tol'),$('eEnd'),$('cEnd'),$('cDim')];
 const checked=c=>['checkbox','radio'].includes(c.type);
 function snapshot(){
- return {version:1,preset,first:pack(W.base),step,stops:[E.stops,C.stops],base:pack(S.base),cloth:pack(S.cloth),saved,palettes,active,P,
+ return {version:1,stripOld:$('stripOld').checked,preset,first:pack(W.base),step,stops:[E.stops,C.stops],base:pack(S.base),cloth:pack(S.cloth),saved,palettes,active,P,
   editor:E.k,colors:[E.col,C.col],settings:controls().map(c=>checked(c)?c.checked:c.value),
   draft:encode(C.L),source:C.k,name:$('accName').value,category:$('accCat').value,view:C.view,
   lib:LIB,state:ST};
@@ -1257,6 +1305,7 @@ function validate(w){
  return w;
 }
 function hydrate(w){
+ $('stripOld').checked=$('stripDuringSelection').checked=w.stripOld===true;
  BASEV++;
  preset=w.preset||null;recall.hidden=!preset;
  W.base=unpack('first' in w?w.first:w.base);S.cloth=unpack(w.cloth);

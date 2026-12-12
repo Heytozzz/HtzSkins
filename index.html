@@ -45,6 +45,9 @@
 <input type="range" id="tol" min="0" max="60" value="12">
 <div class="btns mt"><button id="btnAuto">Sugerencia automática</button></div>
 
+<fieldset id="stripStep" class="mt" hidden><legend>Ropa original</legend>
+<label><input type="checkbox" id="stripDuringSelection"> Quitar ropa</label>
+<small class="mt">Marca los tonos de piel visibles de la segunda skin. Al combinar, esas zonas usarán el tono del paso 2. Puedes cambiar esta opción en el paso 7.</small></fieldset>
 <div class="btns mt" id="presetTools"><button id="btnNaked">Quitar ropa</button><button id="btnSave">Guardar preset</button></div>
 <small id="colorNote" role="status"></small></div></section>
 <section id="resultStep" hidden><div class="panel" id="slotF"><div id="stageBox">
@@ -60,7 +63,10 @@
 <div class="btns mt"><button class="main" id="btnDl" disabled>Descargar skin</button></div>
 </div></div>
 
-<div><div class="panel" id="combine">
+<div><fieldset class="panel"><legend>Ropa original</legend>
+<label><input type="checkbox" id="stripOld"> Quitar ropa</label>
+<small id="stripHint" class="mt" role="status"></small></fieldset>
+<div class="panel mt" id="combine">
 <h2>Combinar</h2><p>Marca las partes que quieres reemplazar. Las demás se conservarán de tu primera skin.</p>
 <fieldset><legend>Cabello</legend>
 <div class="seg">
