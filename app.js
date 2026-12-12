@@ -342,7 +342,7 @@ function ePaint(h){
   if(E.tool==='erase'){D[i+3]=Math.round(D[i+3]*(1-a));if(!D[i+3])D[i]=D[i+1]=D[i+2]=0;}else blendPx(D,i,E.col,a);}
 }
 function eBtns(){const h=E.H[E.k];$('eUndo').disabled=!S[E.k]||!h.u.length;$('eRedo').disabled=!S[E.k]||!h.r.length;$('eDl').disabled=!S[E.k];}
-function eDone(){thumbs();update();bE.refresh();bF.refresh();bC.refresh();eBtns();}
+function eDone(){BASEV++;thumbs();update();bE.refresh();bF.refresh();bC.refresh();eBtns();}
 function eUndo(back){const d=S[E.k];if(d&&hStep(E.H[E.k],d.data,back))eDone();}
 const bE=makeBench($('benchE'),{id:'e',def:'3d',layers:true,
  tex:()=>S[E.k]||null,skin:()=>S[E.k],model:()=>mdlOf(S[E.k]),
@@ -425,6 +425,7 @@ function openCreator(on){
  if(on){if(C.k==='dummy'||!S[C.k])C.k=S.base?'base':S.cloth?'cloth':'dummy';cSync();cBtns();$('libMsg').textContent='';}
  bC.show(on&&SEC==='accesorios');
 }
+$('btnSkinA').onclick=()=>pickFile(d=>setSkin('base',d)); // sube tu skin principal sin salir de Accesorios
 $('btnCreate').onclick=()=>{ // un accesorio nuevo hereda la categoría que se está viendo
  if(!C.edit&&!C.L.some(v=>v))$('accCat').value=CATN[CAT]?CAT:'';
  openCreator(true);
@@ -502,6 +503,7 @@ function applyAcc(o){for(const a of allAcc()){const s=st(a.id);if(s.on)applyOne(
 // Un solo visor fuera de pantalla dibuja cada accesorio sobre un maniquí gris oscuro, encuadrando
 // las partes del cuerpo que toca (brazo = torso + brazo, pierna = piernas, cabeza = cabeza), y guarda una imagen.
 const ZONE=['head','head','body','body','rightArm','rightArm','leftArm','leftArm','rightLeg','rightLeg','leftLeg','leftLeg'];
+let BASEV=0; // versión de tu skin principal: al cambiar, se redibujan las vistas previas
 const THUMB={};let tv=null,tvFail=false,tq=[],traf=0,SEL=null;
 const darkUI=()=>!matchMedia('(prefers-color-scheme:light)').matches;
 const AUTO_VIEW={a:'auto',h:'auto'};
@@ -555,15 +557,16 @@ function renderThumb(a,s){
    tv.autoRotate=false;tv.renderPaused=true;}
   catch(e){tvFail=true;tv=null;return '';}
  }
- const d=new ImageData(new Uint8ClampedArray(MODEL.data),64,64);applyOne(d.data,a,s);
+ const mine=S.base; // las vistas previas usan tu skin principal; sin ella, el maniquí gris
+ const d=new ImageData(new Uint8ClampedArray((mine||MODEL).data),64,64);applyOne(d.data,a,s);
  const dk=darkUI();if(tv._bgDark!==dk){tv.loadBackground(bgCanvas(dk));tv._bgDark=dk;}
- tv.loadSkin(canvasOf(d),{model:'default'});
+ tv.loadSkin(canvasOf(d),{model:mine?mdlOf(mine):'default'});
  const r=resolveView(a.px,s,viewOf(a));
  frameView(tv,r.parts,r.yaw,r.pitch);
  tv.render();
  return tv.canvas.toDataURL('image/png');
 }
-const thumbKey=(a,s)=>[s.du,s.dv,s.cover?1:0,darkUI()?1:0,a.px.length,JSON.stringify(viewOf(a))].join();
+const thumbKey=(a,s)=>[BASEV,s.du,s.dv,s.cover?1:0,darkUI()?1:0,a.px.length,JSON.stringify(viewOf(a))].join();
 function thumbFor(a){
  const s=st(a.id),t=THUMB[a.id];
  if(!t||t.key!==thumbKey(a,s)){if(!tq.includes(a.id))tq.push(a.id);if(!traf)traf=requestAnimationFrame(drainThumbs);}
@@ -787,6 +790,8 @@ function route(){
  if(viewer){if(viewer.renderPaused&&r!=='editor'&&viewer.clock)viewer.clock.getDelta();viewer.renderPaused=r==='editor';}
  bF.show(r==='fusionador');bE.show(r==='editor');bC.show(r==='accesorios'&&C.open);
  if(r==='editor')eBtns();
+ if(r==='accesorios'){renderLib();if(S.base&&!S.cloth)msg('Listo. Activa accesorios y arrástralos sobre el modelo.');}
+ else if(S.base&&!S.cloth)msg('Ahora sube la skin con la ropa.');
 }
 addEventListener('hashchange',route);
 
@@ -882,12 +887,12 @@ function update(){
  const out=S.cloth?merge():new ImageData(new Uint8ClampedArray(S.base.data),64,64);
  applyAcc(out);
  draw('cOut',out);LASTOUT=out;
- msg(S.cloth?'Listo. Gira el modelo para revisar.':'Ahora sube la skin con la ropa.');
+ msg(S.cloth?'Listo. Gira el modelo para revisar.':SEC==='accesorios'?'Listo. Activa accesorios y arrástralos sobre el modelo.':'Ahora sube la skin con la ropa.');
  if(viewer)viewer.loadSkin($('cOut'),{model:'auto-detect'}); // desde el lienzo: sincrónico, sirve para arrastrar con fluidez
 }
 function thumbs(){if(S.base)draw('cBase',S.base);if(S.cloth)draw('cCloth',S.cloth);}
 function setSkin(k,d){
- S[k]=d;E.H[k]=Hist();draw(k==='base'?'cBase':'cCloth',d);autoPal(k);
+ S[k]=d;if(k==='base'){BASEV++;renderLib();}E.H[k]=Hist();draw(k==='base'?'cBase':'cCloth',d);autoPal(k);
  F.k=k;$$('input[name=fk]').forEach(r=>r.checked=r.value===k);
  if(!S[E.k]){E.k=k;$$('input[name=ek]').forEach(r=>r.checked=r.value===k);}
  if(C.k==='dummy'&&!C.L.some(v=>v))C.k=S.base?'base':k;

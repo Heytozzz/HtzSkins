@@ -113,7 +113,8 @@ button.cat b{font-weight:500;color:var(--mut);font-size:.9rem}
 .wr-mid .note{font-family:Rubik,sans-serif;margin:0}
 #libMsg:empty{display:none}
 .wr-prev{padding:10px;display:flex;flex-direction:column;gap:10px;align-self:start}
-.wr-only{flex:none;font-family:inherit;font-weight:500}
+.wr-prev .btns button{flex:1;padding:10px 8px}
+.wr-only{font-family:inherit;font-weight:500}
 .wr-only[aria-pressed=true]{border-color:var(--put);background:var(--tint)}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
 button.wc{position:relative;flex:none;padding:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;border-radius:6px;overflow:hidden;background:var(--inner);font-family:inherit;font-weight:500}
