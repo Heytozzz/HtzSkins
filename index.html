@@ -30,7 +30,7 @@
 </div>
 
 <section class="desk">
-<div class="btns"><button id="stash">Guardar skin</button><button id="gallery">Mis skins</button><button id="transfer">Transferir progreso</button><label><input type="checkbox" id="touch"> Modo táctil</label><small id="status" role="status"></small></div>
+<div class="btns"><button id="layoutEdit" hidden>Editar botones</button><button id="layoutReset" hidden>Restablecer botones</button><button id="stash">Guardar skin</button><button id="gallery">Mis skins</button><button id="transfer">Transferir progreso</button><label><input type="checkbox" id="touch"> Modo táctil</label><small id="status" role="status"></small></div>
 <dialog id="shelf"><button class="close">Cerrar</button><h2>Mis skins</h2><div class="collection"><div id="items" class="wgrid"></div>
 <aside id="chosen"><h3 id="chosenName"></h3><canvas id="largeSkin"></canvas><img id="flatSkin" alt="Textura" hidden>
 <div class="btns mt"><button class="main" id="editSaved">Editar</button><button id="downloadSaved">Descargar</button><button id="deleteSaved">Eliminar</button></div><button id="useSaved" class="mt" hidden>Usar en este paso</button></aside></div></dialog>
@@ -48,7 +48,7 @@
 <canvas class="px" id="cCloth" width="64" height="64"></canvas>
 <p>Arrastra aquí la skin de la que quieres tomar la ropa.</p>
 </div>
-<div class="btns mt"><button id="fromGallery">Mis skins</button><button id="fromEditor">Usar skin seleccionada</button><span id="presetSlot"></span></div>
+<div class="btns mt"><button id="nickF">Buscar por nick</button><button id="fromGallery">Mis skins</button><button id="fromEditor">Usar skin seleccionada</button><span id="presetSlot"></span></div>
 <small id="uploadState"></small></section>
 <section class="panel edbody" id="colorStep" hidden><div id="benchF"></div><div><small id="fHint"></small>
 <div class="chips"><span>Piel</span><div id="ch_skin"></div></div>
@@ -67,7 +67,6 @@
 <div id="viewWrap" tabindex="0" aria-label="Modelo 3D. En Accesorios, arrastra un accesorio para moverlo; con el teclado, las flechas lo mueven un píxel."><canvas id="view"></canvas></div>
 <div class="sfoot">
 <div class="vbar"><button class="vb" id="vFront" type="button">Frente</button><button class="vb" id="vBack" type="button">Espalda</button><button class="vb" id="spinMain" type="button"></button></div>
-<small id="dragHint" hidden>Arrastra un accesorio sobre el modelo para moverlo. Arrastra fuera de él para girar.</small>
 <canvas class="px" id="cOut" width="64" height="64"></canvas>
 <p id="msg">Sube tu skin para empezar.</p>
 </div>
@@ -82,6 +81,10 @@
 <button id="hairToggle" aria-pressed="false">Reemplazar color del cabello</button>
 <div id="hairOptions" hidden><label>Nuevo tono <input id="hairTint" type="color" value="#d63a3a"></label>
 <small id="hairMessage" role="status"></small></div></fieldset>
+<fieldset class="panel mt"><legend>Accesorios y modelo</legend>
+<label><input type="checkbox" checked id="hat"> Pasar gorro y accesorios de la segunda cabeza</label>
+<label><input type="checkbox" id="fitArms"> Ajustar modelo de la segunda skin</label>
+<small id="fitNote"></small></fieldset>
 <div class="panel mt" id="combine">
 <h2>Combinar</h2><p>Marca las partes que quieres reemplazar. Las demás se conservarán de tu primera skin.</p>
 <fieldset><legend>Cabello</legend>
@@ -128,14 +131,14 @@
  <div class="ramp"></div><div class="btns"><button id="eAdd">+ Añadir color</button><button id="eReverse">Invertir colores</button></div></div></fieldset>
 <fieldset><legend>Color</legend>
 <div class="crow"><input type="color" id="eCol" aria-label="Color del pincel"><code id="eHex"></code></div>
-<button id="eReplace" disabled>Reemplazar colores</button><div class="rec" id="eRec"></div><details id="ePal"><summary>Paletas</summary><select aria-label="Paleta"></select><div class="rec"></div><div class="btns mt"><button data-new>Nueva</button><button data-auto>Guardar automática</button><button data-add>+ Color</button><button data-del>Eliminar</button></div></details>
+<button id="adjust">Ajustes de color</button><button id="eReplace" disabled>Reemplazar colores</button><div class="rec" id="eRec"></div><details id="ePal"><summary>Paletas</summary><select aria-label="Paleta"></select><div class="rec"></div><div class="btns mt"><button data-new>Nueva</button><button data-auto>Guardar automática</button><button data-add>+ Color</button><button data-remove aria-pressed="false">Borrar colores</button><button data-del>Eliminar paleta</button></div></details>
 </fieldset>
 <fieldset><legend>Opacidad: <span id="eOpV">100%</span></legend><input type="range" id="eOp" min="1" max="100" value="100" aria-label="Opacidad del pincel"></fieldset>
 <fieldset><legend>Tamaño del pincel</legend><div class="seg s3">
 <label><input type="radio" name="esz" value="1" checked><span>1</span></label><label><input type="radio" name="esz" value="2"><span>2</span></label><label><input type="radio" name="esz" value="3"><span>3</span></label>
 </div></fieldset>
 <div class="btns"><button id="eUndo" disabled>↶ Deshacer</button><button id="eRedo" disabled>↷ Rehacer</button></div>
-<div class="btns mt"><button id="eOpen">Abrir PNG</button><button id="eDl" disabled>Descargar</button></div>
+<div class="btns mt"><select id="editSource" aria-label="Skin en edición"><option value="base">Primera skin</option><option value="cloth">Segunda skin</option></select><button id="nickE">Por nick</button><button id="eOpen">Abrir PNG</button><button id="eDl" disabled>Descargar</button></div>
 <div class="btns mt"><button class="main" id="edClose">Añadir cosméticos</button></div>
 <small class="mt" id="eHint"></small>
 <small class="mt">Ctrl + Z deshace y Ctrl + Y rehace. Teclas 1, 2 y 3 cambian el tamaño. En 3D, arrastra fuera de la skin para girarla.</small>
@@ -148,36 +151,19 @@
  <div class="wr-top">
   <h2>Accesorios</h2>
   <input type="search" id="wrQ" class="txt wr-q" placeholder="Buscar…" aria-label="Buscar accesorios" autocomplete="off">
-  <button class="vb" id="wrSort" type="button"></button>
+  <button id="settings">⚙ Ajustes</button><button class="vb" id="wrSort" type="button"></button>
   <button class="main vb" id="btnCreate" type="button">Crear accesorio</button>
  </div>
  <div class="wr-body">
   <nav class="wr-cats" id="cats" aria-label="Categorías"></nav>
   <div class="wr-mid">
-   <div class="auth" id="auth" hidden>
-    <div id="authOut">
-     <div class="row"><span class="note" style="margin:0">Inicia sesión para publicar accesorios.</span><button id="btnLogin">Iniciar sesión</button></div>
-     <div id="authForm" hidden>
-      <label for="authMail">Tu correo</label>
-      <div class="row"><input type="email" id="authMail" autocomplete="email" placeholder="tu@correo.com"><button class="main" id="btnSend">Enviar código</button></div>
-      <div id="codeForm" hidden>
-       <label for="authCode">Código del correo</label>
-       <div class="row"><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"><button class="main" id="btnVerify">Entrar</button></div>
-      </div>
-     </div>
-    </div>
-    <div id="authIn" hidden>
-     <div class="row"><span>Sesión: <b id="authEmail"></b> <span class="tag" id="authRole"></span></span><button id="btnLogout">Cerrar sesión</button></div>
-    </div>
-    <p class="note" id="accMsg" role="status"></p>
-   </div>
-   <p class="note" id="libNote">Toca un accesorio para ponerlo o quitarlo. Arrástralo sobre el modelo para moverlo: de lado a lado rodea la parte del cuerpo, y hacia arriba o abajo pasa a la cara superior o inferior. Las vistas previas se muestran sobre tu skin (o un maniquí gris si aún no subes una).</p>
+   <small id="libNote"></small>
    <p class="note" id="libMsg" role="status"></p>
    <div id="lib"></div>
   </div>
   <aside class="wr-prev">
-   <div id="slotA"></div>
-   <div class="btns"><button id="btnSkinA" type="button">Subir mi skin</button><button class="wr-only" id="btnOnly" type="button" aria-pressed="false"></button></div>
+   <label>Vista previa <select id="previewSource"><option value="base">Primera skin</option><option value="cloth">Segunda skin</option></select></label><div id="equipped"></div><div id="slotA"></div>
+   <div class="btns"><button id="nickA">Por nick</button><button id="btnSkinA" type="button">Subir mi skin</button><button class="wr-only" id="btnOnly" type="button" aria-pressed="false"></button></div>
   </aside>
  </div>
 </section>
@@ -187,7 +173,7 @@
 <div class="edbody">
 <div id="benchC"></div>
 <div>
-<fieldset><legend>Crear sobre</legend><div class="seg s3">
+<button id="nickC">Buscar por nick</button><fieldset><legend>Crear sobre</legend><div class="seg s3">
 <label><input type="radio" name="ck" value="base"><span>Tu skin</span></label><label><input type="radio" name="ck" value="cloth"><span>Skin nueva</span></label><label><input type="radio" name="ck" value="dummy" checked><span>Maniquí</span></label>
 </div></fieldset>
 <fieldset><legend>Herramienta</legend><div class="tools g2">
@@ -203,7 +189,7 @@
  <div class="ramp"></div><button id="cAdd">+ Añadir color</button></div></fieldset>
 <fieldset><legend>Color</legend>
 <div class="crow"><input type="color" id="cCol" aria-label="Color del pincel"><code id="cHex"></code></div>
-<div class="rec" id="cRec"></div><details id="cPal"><summary>Paletas</summary><select aria-label="Paleta"></select><div class="rec"></div><div class="btns mt"><button data-new>Nueva</button><button data-auto>Guardar automática</button><button data-add>+ Color</button><button data-del>Eliminar</button></div></details>
+<div class="rec" id="cRec"></div><details id="cPal"><summary>Paletas</summary><select aria-label="Paleta"></select><div class="rec"></div><div class="btns mt"><button data-new>Nueva</button><button data-auto>Guardar automática</button><button data-add>+ Color</button><button data-remove aria-pressed="false">Borrar colores</button><button data-del>Eliminar paleta</button></div></details>
 </fieldset>
 <fieldset><legend>Opacidad: <span id="cOpV">100%</span></legend><input type="range" id="cOp" min="1" max="100" value="100" aria-label="Opacidad del pincel"></fieldset>
 <fieldset><legend>Tamaño del pincel</legend><div class="seg s3">
@@ -213,6 +199,8 @@
 <small>Ángulo (se previsualiza aquí mismo)</small><div class="seg s3 sm" id="cvA" style="margin-top:4px"></div>
 <small style="margin-top:8px">Altura</small><div class="seg s3 sm" id="cvH" style="margin-top:4px"></div>
 </fieldset>
+<label><input type="checkbox" id="maskOuter"> Limitar a la segunda capa existente</label>
+<small>Los píxeles exteriores del cosmético solo se verán donde la skin original tenga capa exterior.</small>
 <label><input type="checkbox" id="cDim" checked> Atenuar la skin para ver el accesorio</label>
 <div class="btns mt"><button id="cUndo" disabled>↶ Deshacer</button><button id="cRedo" disabled>↷ Rehacer</button><button id="cClear">Limpiar</button></div>
 <small class="mt" id="cHint"></small>
@@ -242,6 +230,33 @@
 <small>Desmarca la casilla para aplicar el color exacto.</small>
 <div class="btns mt"><button class="close">Cancelar</button><button class="main" id="replaceApply">Aplicar cambios</button></div>
 </dialog>
+<dialog id="account"><button class="close">Cerrar</button><h2>Ajustes de cosméticos</h2><div class="auth" id="auth" hidden>
+    <div id="authOut">
+     <div class="row"><span class="note" style="margin:0">Inicia sesión para publicar accesorios.</span><button id="btnLogin">Iniciar sesión</button></div>
+     <div id="authForm" hidden>
+      <label for="authMail">Tu correo</label>
+      <div class="row"><input type="email" id="authMail" autocomplete="email" placeholder="tu@correo.com"><button class="main" id="btnSend">Enviar código</button></div>
+      <div id="codeForm" hidden>
+       <label for="authCode">Código del correo</label>
+       <div class="row"><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"><button class="main" id="btnVerify">Entrar</button></div>
+      </div>
+     </div>
+    </div>
+    <div id="authIn" hidden>
+     <div class="row"><span>Sesión: <b id="authEmail"></b> <span class="tag" id="authRole"></span></span><button id="btnLogout">Cerrar sesión</button></div>
+    </div>
+    <p class="note" id="accMsg" role="status"></p>
+   </div>
+   <small id="offline">Catálogo compartido no disponible.</small></dialog>
+<dialog id="lookup"><button class="close">Cerrar</button><h2>Buscar skin de Java</h2>
+<form id="nickForm"><label>Nick de Minecraft <input class="txt" id="nick" pattern="[A-Za-z0-9_]{1,16}" maxlength="16" required autocomplete="off"></label>
+<label id="where">Destino <select id="nickTarget"><option value="base">Primera skin</option><option value="cloth">Segunda skin</option></select></label>
+<small>Consulta pública a MC-Heads o Minotar. Comprueba la vista previa antes de usarla.</small>
+<button class="main mt" id="findNick">Buscar</button></form><p id="nickMsg" role="status"></p>
+<div id="nickResult" hidden><canvas id="nickCanvas"></canvas><button id="useNick">Usar skin</button></div></dialog>
+<dialog id="adjustments"><button class="close">Cancelar</button><h2>Ajustar color</h2>
+<canvas width="64" height="64" id="adjustCanvas"></canvas><div id="sliders"></div>
+<div class="btns mt"><button id="zero">Restablecer</button><button class="main" id="commitColor">Aplicar</button></div></dialog>
 <script src="app.js"></script>
 </body>
 </html>

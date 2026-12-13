@@ -202,3 +202,118 @@ summary{cursor:pointer;margin-top:10px}
  #largeSkin,#flatSkin{max-width:28dvh}
  #shelf{padding:12px}
 }
+
+/* Controles del espacio de trabajo */
+.zoomBar,.pose,.priority,#nickForm label,#sliders label{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0}
+.zoomBar output{min-width:54px;text-align:center}
+.pose select,#previewSource,#lookup select,#editSource{font:inherit;color:inherit;background:var(--inner);border:1px solid var(--line);border-radius:6px;padding:6px}
+#lookup input{min-width:0;padding:8px}
+#nickForm label,#sliders label{justify-content:flex-start;margin:12px 0}
+#nickResult,#chosen .pose{text-align:center;margin:8px 0}
+#nickCanvas,#adjustCanvas{display:block;max-width:100%;margin:12px auto}
+#adjustCanvas{width:min(280px,38vh);image-rendering:pixelated;background:repeating-conic-gradient(#555 0 25%,#666 0 50%) 0/16px 16px}
+#sliders input{flex:1;min-width:120px}
+#sliders output{min-width:48px;color:var(--mut)}
+#equipped{display:grid;gap:5px;max-height:205px;overflow:auto;font-size:.87rem}
+.priority{flex-wrap:nowrap;cursor:grab;background:var(--inner);border-radius:6px;padding:5px}
+.priority span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.priority button{padding:4px 8px}
+#wr .wr-prev .btns{flex-wrap:wrap}
+#wr .wr-prev .btns button{min-width:84px}
+#libNote:empty,#libMsg:empty{display:none}
+details .btns{flex-wrap:wrap}
+[data-removing=yes] .chip{outline:2px dashed var(--red);cursor:crosshair}
+[data-remove][aria-pressed=true]{background:var(--red);color:white}
+
+body.editingSkin{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.editingSkin .top,.editingSkin .desk,#sec-editor{width:100%;max-width:1600px;margin:4px auto;padding:0 8px}
+.editingSkin .top .bar{padding:4px 12px}
+.editingSkin .crumb,.editingSkin h1{display:none}
+.editingSkin .desk .btns{gap:5px}
+#sec-editor{flex:1;min-height:0;display:block}
+#sec-editor>.panel{height:100%;padding:6px}
+#sec-editor .edbody{height:100%;grid-template-columns:clamp(190px,20vw,280px) minmax(0,1fr) clamp(210px,21vw,300px);gap:8px;align-items:stretch}
+#sec-editor .edbody>*{min-height:0}
+.editingSkin button,.dock label,.dock select,#benchE .seg label{padding:6px 9px;font-size:.86rem}
+.dock{display:flex;align-content:flex-start;align-items:center;gap:6px;flex-wrap:wrap;overflow:auto;padding:6px;background:var(--bar);border-radius:8px}
+.dock>*{max-width:100%;min-width:0;margin:0;flex:1 1 100%}
+.dock>label:has(input[name=etool]){border:1px solid var(--line);background:var(--inner);border-radius:7px;flex:1 1 44%;cursor:pointer;justify-content:center;text-align:center}
+.dock>label:has(input[name=etool]:checked){background:var(--tint);border-color:var(--red)}
+.dock>label>input[name=etool]{position:absolute;opacity:0}
+.dock>button,.dock>.crow{flex:1 1 auto}
+.dock .parts{flex-direction:column;gap:4px;font-size:.75rem;text-align:center}
+.dock .parts button{padding:0}
+.dock #eGradient .btns{flex-wrap:wrap;gap:4px}
+.dock details .rec,.dock #eRec{max-height:110px;overflow:auto}
+.workSurface{overflow:auto}
+#benchE{height:100%;gap:6px;align-items:stretch}
+#benchE .navtools{width:100%;gap:4px}
+#benchE .b3w,#benchE .flat{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size;max-width:100%;width:100%;background:var(--inner);border-radius:8px;overflow:hidden}
+#benchE .b3d,#benchE .b2d{width:min(100cqw,100cqh)!important;height:auto!important;max-width:none;flex:none}
+#benchE .bopt{gap:5px}
+#benchE .hover{margin:0}
+.arrange [data-dock]{cursor:grab!important;outline:1px dashed var(--mut);touch-action:none;position:relative}
+.arrange [data-dock]>*{pointer-events:none}
+.arrange [data-dock]::after{content:"";position:absolute;inset:0;pointer-events:auto}
+.arrange .dragging{opacity:.4}
+.arrange .target{box-shadow:inset 0 0 0 2px var(--red)}
+@media(max-height:740px) and (min-width:851px){
+ .editingSkin .dock{zoom:.88}
+ .editingSkin .dock .parts{flex-direction:row}
+ .editingSkin .dock .parts>div{zoom:.78}
+ #eHint{font-size:.75rem}
+}
+@media(max-width:850px){
+ #sec-editor .edbody{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1.45fr) minmax(0,1fr)}
+ .workSurface{grid-column:1/-1;grid-row:1}
+ .editingSkin .bar .logo,.editingSkin #status,#benchE .hover,.dock kbd{display:none}
+ .editingSkin .top .bar,.editingSkin .desk,.editingSkin .top{margin:0 auto;padding:2px 4px}
+ .editingSkin .top .bar{justify-content:center}
+ .editingSkin .desk .btns{justify-content:center}
+ .editingSkin .desk button,.editingSkin .nav a,#benchE button,#benchE .seg label,#benchE .bopt label,#benchE select{font-size:12px;min-height:29px;padding:4px}
+ .editingSkin .desk label{font-size:12px;margin:0}
+ #benchE .navtools{position:static}
+ #benchE{gap:2px}
+ #benchE .bopt{font-size:11px;gap:1px}
+ .dock{gap:4px;padding:4px}
+ .dock .parts>div{zoom:.8}
+}
+.layoutHelp{text-align:center;margin:3px}
+.arrange .navtools{min-height:34px}
+.dock .parts{order:initial}
+.dock>label:focus-within{outline:2px solid var(--red)}
+.dock .parts>div{flex:none}
+.dock .parts button{min-height:0}
+#sec-editor .navtools button{min-width:64px}
+#sec-editor .dock details>summary{margin-top:3px}
+@media(max-width:850px){
+ .editingSkin .desk .btns{flex-wrap:nowrap;gap:2px}
+ .editingSkin .desk button{min-width:0;overflow-wrap:anywhere}
+ .editingSkin .desk label{flex-direction:column;gap:0;font-size:10px}
+ .editingSkin .dock{align-content:flex-start}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #sec-editor .edbody{grid-template-columns:22% minmax(0,1fr) 23%;grid-template-rows:minmax(0,1fr)}
+ .workSurface{grid-column:2;grid-row:1}
+ .editingSkin .dock{zoom:.8}
+ .editingSkin .desk button,.editingSkin .top .nav a{font-size:11px;padding:3px;min-height:24px}
+ #benchE .bopt{flex-wrap:wrap;font-size:10px}
+}
+@media(max-width:850px), (max-height:680px) {
+ .editingSkin .dock{gap:4px;padding:4px}
+ .editingSkin .dock label,.editingSkin .dock legend,.editingSkin .dock select,.editingSkin .dock summary,.editingSkin .dock button{font-size:12px}
+ .editingSkin .dock button,.editingSkin .dock label,.editingSkin .dock select{padding:4px 5px;min-height:30px}
+ .editingSkin .dock .seg span,.editingSkin #benchE .seg span{min-height:0}
+ .editingSkin .dock .seg label{margin:0}
+ .editingSkin .dock fieldset legend{margin-bottom:0}
+ .editingSkin .dock .parts{font-size:0;gap:0;flex-direction:row}
+ .editingSkin .dock .parts>div{zoom:.65}
+ .editingSkin .dock .parts button{padding:0;min-height:0}
+ .editingSkin #eHint{display:none}
+ .editingSkin .dock .chip{min-height:26px;width:26px;height:26px}
+ .editingSkin .dock #eRec,.editingSkin .dock details .rec{max-height:60px}
+ .editingSkin .dock #eGradient .stops{margin-top:0}
+}
+@media(max-width:850px) and (orientation:portrait){
+ #sec-editor .edbody{grid-template-rows:minmax(0,1.06fr) minmax(0,1fr)}
+}
